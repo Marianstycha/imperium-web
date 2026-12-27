@@ -67,25 +67,35 @@ document.querySelectorAll("[data-nav]").forEach(b=> b.addEventListener("click", 
 // ---------- ilustrovaná scéna (menu / úvod) ----------
 function sceneSVG(){
   return `<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice">
-  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb2e8"/><stop offset=".55" stop-color="#cfe6f7"/><stop offset="1" stop-color="#f7e3b0"/></linearGradient>
-  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#79b657"/><stop offset="1" stop-color="#3e7d37"/></linearGradient></defs>
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#274a80"/><stop offset=".45" stop-color="#7fb2e8"/><stop offset=".78" stop-color="#f2cf8a"/><stop offset="1" stop-color="#f7e3b0"/></linearGradient>
+  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc163"/><stop offset="1" stop-color="#3e7d37"/></linearGradient>
+  <radialGradient id="sunglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".4" stop-color="#ffe9a8" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
   <rect width="200" height="100" fill="url(#sky)"/>
-  <circle cx="168" cy="16" r="9" fill="#ffe9a8" stroke="#f3c34c" stroke-width="2"/>
-  <g class="cloud" style="animation-duration:52s"><ellipse cx="30" cy="14" rx="14" ry="4.5" fill="#fff" opacity=".92"/><ellipse cx="42" cy="11" rx="10" ry="4" fill="#fff" opacity=".9"/></g>
-  <g class="cloud" style="animation-duration:74s; animation-delay:-30s"><ellipse cx="120" cy="9" rx="11" ry="3.6" fill="#fff" opacity=".85"/><ellipse cx="130" cy="7" rx="8" ry="3" fill="#fff" opacity=".8"/></g>
+  <circle cx="170" cy="17" r="26" fill="url(#sunglow)"/>
+  <circle cx="170" cy="17" r="9.5" fill="#ffedb5" stroke="#f3c34c" stroke-width="2"/>
+  <g class="cloud" style="animation-duration:52s"><ellipse cx="30" cy="13" rx="14" ry="4.5" fill="#fff" opacity=".94"/><ellipse cx="42" cy="10" rx="10" ry="4" fill="#fff" opacity=".92"/></g>
+  <g class="cloud" style="animation-duration:74s; animation-delay:-30s"><ellipse cx="118" cy="8" rx="11" ry="3.6" fill="#fff" opacity=".87"/><ellipse cx="128" cy="6" rx="8" ry="3" fill="#fff" opacity=".82"/></g>
   <g class="bird" style="animation-duration:19s"><path d="M0 20 q3-3 6 0 q3-3 6 0" stroke="#33455e" stroke-width="1.1" fill="none"/></g>
   <g class="bird" style="animation-duration:26s; animation-delay:-9s"><path d="M0 27 q2.4-2.4 5 0 q2.6-2.4 5 0" stroke="#33455e" stroke-width="1" fill="none"/></g>
-  <path d="M0 62 L38 34 L62 54 L84 30 L112 56 L138 38 L168 58 L200 44 V100 H0 Z" fill="#7d8fa8"/>
-  <path d="M0 70 L46 48 L86 66 L126 50 L200 68 V100 H0 Z" fill="url(#grass)"/>
-  <path d="M84 30 l6 9-4 2-3-3-3 3-4-2 Z" fill="#fff"/><path d="M38 34 l5 7-3 2-3-2-3 2-3-2 Z" fill="#fff"/>
-  <g transform="translate(118,6) scale(0.62)"><use href="#art-castle"/></g>
-  <g transform="translate(14,52) scale(0.34)"><use href="#art-town"/></g>
-  <g transform="translate(160,58) scale(0.3)"><use href="#art-village"/></g>
+  <path d="M0 58 L34 32 L58 50 L82 26 L110 52 L136 34 L166 54 L200 40 V100 H0 Z" fill="#66788f"/>
+  <path d="M0 58 L34 32 L58 50 L82 26 L110 52 L136 34 L166 54 L200 40 V64 L0 70 Z" fill="rgba(0,0,0,.13)"/>
+  <path d="M76 38 L82 26 L89 39 L84 44 L79 41 L74 44 Z" fill="#fff"/><path d="M28 40 L34 32 L40 41 L36 45 L31 42 Z" fill="#fff"/>
+  <path d="M0 66 L44 48 L84 64 L124 50 L200 64 V100 H0 Z" fill="url(#grass)"/>
+  <path d="M0 78 L60 66 L110 80 L200 70 V100 H0 Z" fill="#4c8a3f"/>
+  <path d="M96 100 L118 74 L150 66 L138 100 Z" fill="#79b657" opacity=".8"/>
+  <path d="M8 100 L30 80 L58 74 L44 100 Z" fill="#a9c46a" opacity=".75"/>
+  <g transform="translate(112,-2) scale(0.78)"><use href="#art-castle"/></g>
+  <g transform="translate(8,44) scale(0.42)"><use href="#art-knight"/></g>
+  <g transform="translate(196,46) scale(-0.42,0.42)"><use href="#art-knight"/></g>
+  <g transform="translate(14,54) scale(0.34)"><use href="#art-town"/></g>
+  <g transform="translate(158,60) scale(0.3)"><use href="#art-village"/></g>
   <g transform="translate(52,64) scale(0.3)"><use href="#art-forest"/></g>
-  <g transform="translate(96,72) scale(0.26)"><use href="#art-mill"/></g>
-  <path d="M60 100 q10-16 26-20 q18-4 26-14" stroke="#5aa7d6" stroke-width="3.4" fill="none" opacity=".8" stroke-linecap="round"/>
-  <path d="M20 100 q30-8 44-22 q10-10 22-14" stroke="#d9b878" stroke-width="2.6" fill="none" stroke-dasharray="4 3" opacity=".75"/>
-  ${[8,26,44,150,182].map((x,i)=>`<g transform="translate(${x},${66+(i%3)*7}) scale(0.17)"><use href="#art-pine"/></g>`).join("")}
+  <g transform="translate(88,72) scale(0.27)"><use href="#art-mill"/></g>
+  <path d="M58 100 q10-16 26-20 q18-4 26-14" stroke="#5aa7d6" stroke-width="3.6" fill="none" opacity=".85" stroke-linecap="round"/>
+  <path d="M58 100 q10-16 26-20 q18-4 26-14" stroke="#bfe2f7" stroke-width="1.2" fill="none" opacity=".7" stroke-linecap="round"/>
+  <path d="M18 100 q30-8 44-22 q10-10 22-14" stroke="#e0c07c" stroke-width="2.8" fill="none" stroke-dasharray="4 3" opacity=".8"/>
+  ${[6,26,46,148,184].map((x,i)=>`<g transform="translate(${x},${64+(i%3)*7}) scale(0.19)"><use href="#art-pine"/></g>`).join("")}
+  ${[70,132,168].map((x,i)=>`<g transform="translate(${x},${70+(i%2)*8}) scale(0.16)"><use href="#art-tree"/></g>`).join("")}
   </svg>`;
 }
 $("#intro-scene").innerHTML = sceneSVG();
@@ -175,6 +185,11 @@ $("#btn-start").addEventListener("click", async ()=>{
   if (r.error){ $("#lobby-err").textContent = r.message || "Hru nelze spustit."; AudioFX.wrong(); return; }
   AudioFX.fanfare(); vibrate([40,60,40]); await refresh();
 });
+$("#btn-panel-toggle").addEventListener("click", ()=>{
+  const sp = $("#side-panel"); const open = sp.classList.toggle("open");
+  $("#btn-panel-toggle").textContent = open ? "✖ Skrýt záznam" : "📜 Záznam hry";
+  tapFx();
+});
 function renderLobby(st){
   $("#lobby-pin").textContent = st.pin;
   const th = $("#thrones"); th.innerHTML = "";
@@ -195,11 +210,10 @@ function renderLobby(st){
   $("#btn-addbot").style.display = st.isHost ? "" : "none";
 }
 
-// ---------- mapa Česka: silueta + organické buňky ----------
+// ---------- mapa Česka v3: malovaná, přes celou obrazovku, velká území ----------
 const CZ = [[3,30],[8,22],[15,17],[22,13],[31,12],[38,7],[46,8],[53,4],[60,7],[68,6],[75,9],[82,7],[89,11],[95,16],[97,22],[93,27],[96,33],[92,40],[94,47],[89,52],[90,59],[84,61],[78,57],[74,62],[66,60],[60,63],[52,60],[45,63],[38,60],[31,62],[24,58],[18,60],[12,55],[6,52],[3,45],[6,38],[2,34]];
 function pointInPoly(x, y, poly){ let inside = false; for (let i=0, j=poly.length-1; i<poly.length; j=i++){ const [xi,yi]=poly[i], [xj,yj]=poly[j]; if (((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) inside = !inside; } return inside; }
 function clipHalf(poly, a, b){
-  // ponechá body, které nejsou dál od a než od b (Voronoiova hrana)
   const out = [];
   for (let i=0; i<poly.length; i++){
     const p = poly[i], q = poly[(i+1)%poly.length];
@@ -213,75 +227,229 @@ function clipHalf(poly, a, b){
   }
   return out;
 }
-function voronoiCells(pts){
+function voronoiCells(pts, poly){
   return pts.map((p,i)=>{
-    let cell = CZ.map(pt=>[pt[0], pt[1]]);
+    let cell = poly.map(pt=>[pt[0], pt[1]]);
     pts.forEach((q,j)=>{ if (i!==j) cell = clipHalf(cell, p, q); });
     return cell;
   });
 }
-const NEUTRAL_SHADES = ["#8fbf6d","#7fb45f","#a3c97a","#6fa856","#97c06e","#86b763"];
+// svislá komprese souřadnic: silueta Česka pak vyplní šířku i výšku telefonu na šířku
+const CY = y => 33 + (y - 33) * 0.70;
+const CZY = CZ.map(p=>[p[0], CY(p[1])]);
+function shade(hex, f){
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n>>16)&255, g = (n>>8)&255, b = n&255;
+  if (f >= 1){ r += (255-r)*(f-1); g += (255-g)*(f-1); b += (255-b)*(f-1); }
+  else { r *= f; g *= f; b *= f; }
+  return "rgb(" + (r|0) + "," + (g|0) + "," + (b|0) + ")";
+}
 function terrPoints(st){
   return st.territories.map(t=>{
     let x = t.x, y = t.y * 0.64 + 2;
     if (!pointInPoly(x, y, CZ)){ x = x + (50-x)*0.55; y = y + (32-y)*0.55; }
-    return [x, y];
+    return [x, CY(y)];
   });
 }
 function playerById(st, id){ return st.players.find(p=>p.id===id); }
-function renderMap(st, opts){
+function renderMapLegacy(st, opts){
   const pts = terrPoints(st);
-  const cells = voronoiCells(pts);
+  const cells = voronoiCells(pts, CZY);
   const owners = {}; st.players.forEach(p=> owners[p.id] = p);
-  let s = `<svg viewBox="0 0 100 66" preserveAspectRatio="xMidYMid meet">
+  const n = st.territories.length;
+  const nameFs = n > 35 ? 1.95 : n > 28 ? 2.25 : 2.6;
+  const valFs = n > 35 ? 4.0 : 4.6;
+  const grads = st.players.map((p,i)=>{
+    const c = p.color || Engine.COLORS[i] || "#888888";
+    return `<linearGradient id="tg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,1.38)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.66)}"/></linearGradient>`;
+  }).join("");
+  const ngrads = ["#7fb45f","#8cbf68","#74aa52"].map((c,i)=>
+    `<linearGradient id="ng${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,1.3)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.7)}"/></linearGradient>`).join("");
+  const polyPts = cell => cell.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  const centroid = cell => [cell.reduce((a,p)=>a+p[0],0)/cell.length, cell.reduce((a,p)=>a+p[1],0)/cell.length];
+  let s = `<svg viewBox="0 9.5 100 47.5" preserveAspectRatio="xMidYMid meet">
   <defs>
-    <filter id="wc"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0.55"/></filter>
-    <clipPath id="czclip"><polygon points="${CZ.map(p=>p.join(",")).join(" ")}"/></clipPath>
+    ${grads}${ngrads}
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#f3c34c"/><stop offset=".55" stop-color="#d99a1f"/><stop offset="1" stop-color="#a96f0d"/></linearGradient>
+    <filter id="rough3" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.15"/></filter>
+    <filter id="paint3" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0.6 0.6 0 0"/></filter>
+    <radialGradient id="mapbg3" cx="0.5" cy="0.4" r="0.9"><stop offset="0" stop-color="#66784a"/><stop offset=".45" stop-color="#445430"/><stop offset=".78" stop-color="#26331a"/><stop offset="1" stop-color="#131b09"/></radialGradient>
+    <clipPath id="czclip3"><polygon points="${CZY.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}"/></clipPath>
   </defs>
-  <rect width="100" height="66" fill="#22355c"/>
-  <path d="M0 50 Q30 42 55 48 T100 44 V66 H0 Z" fill="#1a2c4e"/>
-  <g clip-path="url(#czclip)">
-    <rect width="100" height="66" fill="#79a95c"/>
-    <path d="M-2 44 Q18 34 30 40 T58 30 Q76 24 102 30" stroke="#5aa7d6" stroke-width="2.6" fill="none" opacity=".85"/>
-    <path d="M20 -2 Q26 18 20 34 Q16 48 24 68" stroke="#5aa7d6" stroke-width="1.7" fill="none" opacity=".7"/>
-    <path d="M64 -2 Q60 16 68 30 Q74 44 70 68" stroke="#5aa7d6" stroke-width="1.4" fill="none" opacity=".6"/>
+  <rect x="0" y="9.5" width="100" height="47.5" fill="url(#mapbg3)"/>
+  <path d="M0 21 L13 13.5 L25 18.5 L37 12.5 L51 17.5 L65 11.5 L79 16.5 L91 12.5 L100 15.5 V57 H0 Z" fill="#1d2812" opacity=".5"/>
+  <path d="M0 57 V49.5 L16 52.5 L34 48.5 L54 52.5 L74 49.5 L100 51.5 V57 Z" fill="#121a08" opacity=".55"/>
+  <g clip-path="url(#czclip3)">
+    <rect x="0" y="9.5" width="100" height="47.5" fill="#5d7a3d"/>
+    <g filter="url(#rough3)">
     ${cells.map((cell,i)=>{
       const t = st.territories[i];
       const owner = t.owner ? owners[t.owner] : null;
-      const fill = owner ? owner.color || playerColor(st, t.owner) : NEUTRAL_SHADES[i % NEUTRAL_SHADES.length];
-      const cls = ["terr", opts.pickable && opts.pickable.includes(t.id) ? "pickable" : "", opts.targetable && opts.targetable.includes(t.id) ? "targetable" : ""].join(" ");
-      return `<polygon class="${cls}" data-tid="${t.id}" points="${cell.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="${fill}" fill-opacity="${owner?0.88:0.92}" stroke="#8a5f08" stroke-width="1.05"/>`;
+      const fillId = owner ? "tg" + st.players.indexOf(owner) : "ng" + (i % 3);
+      const cls = ["terr", opts.pickable && opts.pickable.includes(t.id) ? "pickable" : "", opts.targetable && opts.targetable.includes(t.id) ? "targetable" : "", opts.selected === t.id ? "selected" : ""].join(" ");
+      const [cx, cyy] = centroid(cell);
+      return `<polygon class="${cls}" data-tid="${t.id}" points="${polyPts(cell)}" fill="url(#${fillId})" stroke="#2e1c05" stroke-width="1.55" stroke-linejoin="round"/><polygon points="${polyPts(cell)}" transform="translate(${cx.toFixed(1)} ${cyy.toFixed(1)}) scale(.84) translate(${(-cx).toFixed(1)} ${(-cyy).toFixed(1)})" fill="#ffffff" opacity=".08" pointer-events="none"/>`;
     }).join("")}
-    ${cells.map((cell,i)=>`<polygon points="${cell.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="none" stroke="#ffe9a8" stroke-width="0.42" opacity=".9" pointer-events="none"/>`).join("")}
+    ${cells.map(cell=>`<polygon points="${polyPts(cell)}" fill="none" stroke="url(#gold)" stroke-width="0.5" opacity=".9" pointer-events="none"/>`).join("")}
+    </g>
+    <rect x="0" y="9.5" width="100" height="47.5" filter="url(#paint3)" opacity=".10" pointer-events="none"/>
+    ${st.territories.map((t,i)=> t.neighbors.map(nid=>{
+      const j = st.territories.findIndex(x=>x.id===nid);
+      if (j <= i) return "";
+      return `<line x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[j][0].toFixed(1)}" y2="${pts[j][1].toFixed(1)}" stroke="#e6cf9c" stroke-width="0.5" stroke-dasharray="1.5 1.1" opacity=".35" pointer-events="none"/>`;
+    }).join("")).join("")}
+    <g fill="none" stroke-linecap="round" pointer-events="none">
+      <path d="M-2 31 Q12 25 24 28 T50 23 Q64 19 82 21 T103 17" stroke="#3d6f96" stroke-width="2.6" opacity=".45"/>
+      <path d="M-2 31 Q12 25 24 28 T50 23 Q64 19 82 21 T103 17" stroke="#7db9de" stroke-width="1.5" opacity=".6"/>
+      <path d="M31 58 Q34 45 31 34 Q29 26 34 13" stroke="#3d6f96" stroke-width="2.2" opacity=".45"/>
+      <path d="M31 58 Q34 45 31 34 Q29 26 34 13" stroke="#7db9de" stroke-width="1.25" opacity=".6"/>
+      <path d="M88 58 Q84 44 88 31 Q91 20 87 10" stroke="#3d6f96" stroke-width="2" opacity=".4"/>
+      <path d="M88 58 Q84 44 88 31 Q91 20 87 10" stroke="#7db9de" stroke-width="1.1" opacity=".55"/>
+      <path d="M-2 24 Q9 21 17 25 T31 28" stroke="#7db9de" stroke-width="1" opacity=".5"/>
+    </g>
+  </g>
+  <g filter="url(#rough3)" pointer-events="none">
+    <polygon points="${CZY.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="none" stroke="#2e1c05" stroke-width="2.3"/>
+    <polygon points="${CZY.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="none" stroke="url(#gold)" stroke-width="1.0" opacity=".95"/>
   </g>`;
-  // kreslené prvky území
+  // kreslené prvky území + popisky
+  const rnd = (i,k)=>{ const v = Math.sin(i*127.1 + k*311.7) * 43758.5453; return v - Math.floor(v); };
   st.territories.forEach((t,i)=>{
     const [x,y] = pts[i];
-    const art = t.type === "castle" ? "art-castle" : t.kind === "castle" ? "art-castle" : t.kind === "town" ? "art-town" : t.kind === "village" ? (i%3===0 ? "art-mill" : "art-village") : t.kind === "mountain" ? "art-mountain" : "art-forest";
-    const size = t.type === "castle" ? 12.5 : 8.6;
-    s += `<g transform="translate(${(x-size/2).toFixed(1)},${(y-size*0.92).toFixed(1)}) scale(${(size/100).toFixed(3)})" pointer-events="none"><use href="#${art}"/></g>`;
+    const isCastle = t.type === "castle" || t.kind === "castle";
+    const art = isCastle ? "art-castle" : t.kind === "town" ? "art-town" : t.kind === "village" ? (i%3===0 ? "art-mill" : "art-village") : t.kind === "mountain" ? "art-mountain" : t.kind === "forest" ? "art-forest" : null;
+    const size = isCastle ? 17.5 : t.kind === "town" ? 12 : t.kind === "mountain" ? 11.5 : art ? 10.5 : 0;
+    if (art){
+      s += `<g transform="translate(${(x-size/2).toFixed(1)},${(y+1.2-size*0.90).toFixed(1)}) scale(${(size/100).toFixed(3)})" pointer-events="none"><use href="#${art}"/></g>`;
+    } else {
+      const dx = (rnd(i,1) > .5 ? 1 : -1) * (3.6 + rnd(i,2)*1.8), dy = (rnd(i,3)-.5)*2.6;
+      const treeArt = rnd(i,4) > .45 ? "art-tree" : "art-pine";
+      s += `<g transform="translate(${(x+dx-2.6).toFixed(1)},${(y+dy-4.4).toFixed(1)}) scale(0.052)" pointer-events="none"><use href="#${treeArt}"/></g>`;
+      if (rnd(i,5) > .55) s += `<g transform="translate(${(x-dx-2.2).toFixed(1)},${(y-dy-3.6).toFixed(1)}) scale(0.044)" pointer-events="none"><use href="#art-pine"/></g>`;
+    }
     if (t.owner){
       const col = playerColor(st, t.owner);
-      s += `<g transform="translate(${(x+size*0.30).toFixed(1)},${(y-size*0.98).toFixed(1)})" pointer-events="none"><rect x="0" y="0" width="0.5" height="5.4" fill="#4a3410"/><path class="flagwave" d="M0.5 0.3 q3.4-1.2 6 0 q-2.8 1.6-6 1.4 Z" fill="${col}" stroke="#3a2a08" stroke-width="0.22"/></g>`;
+      const fx = x + (art ? size*0.33 : 2.2), fy = y - (art ? size*0.94 : 3.4);
+      s += `<g transform="translate(${fx.toFixed(1)},${fy.toFixed(1)})" pointer-events="none"><rect x="0" y="0" width="0.55" height="6.6" fill="#3a2708"/><path class="flagwave" d="M0.55 0.3 q4.2-1.5 7.2 0 q-3.4 2-7.2 1.7 Z" fill="${col}" stroke="#2e1c05" stroke-width="0.28"/></g>`;
+    }
+    if (t.type === "strategic"){
+      s += `<path d="M${x} ${(y-8.6).toFixed(1)} l1.05 2.15 2.35.3-1.7 1.65.4 2.35-2.1-1.1-2.1 1.1.4-2.35-1.7-1.65 2.35-.3 Z" fill="url(#gold)" stroke="#7a5200" stroke-width="0.3" pointer-events="none"/>`;
     }
     const val = Engine.valueOf(t);
-    s += `<g pointer-events="none"><rect x="${(x-4.6).toFixed(1)}" y="${(y+1.1).toFixed(1)}" width="9.2" height="3.6" rx="1.8" fill="#fdf3d0" stroke="#8a5f08" stroke-width="0.3"/><text x="${x}" y="${(y+3.9).toFixed(1)}" text-anchor="middle" font-size="2.9" font-weight="800" fill="#6d4a08">${val}</text></g>`;
+    s += `<text x="${x}" y="${(y+6.1).toFixed(1)}" text-anchor="middle" font-size="${valFs}" font-weight="900" fill="#fff7da" stroke="#38230a" stroke-width="1.05" paint-order="stroke" pointer-events="none">${val}</text>`;
+    s += `<text x="${x}" y="${(y+9.6).toFixed(1)}" text-anchor="middle" font-size="${nameFs}" font-weight="800" fill="#fffdf2" stroke="rgba(38,24,4,.92)" stroke-width="0.8" paint-order="stroke" pointer-events="none">${t.name}</text>`;
     if (t.type === "castle"){
       for (let li = 0; li < 3; li++){
-        const sx = x - 3.4 + li * 3.4, sy = y - size * 0.98 - 4.6;
-        s += `<path d="M${sx} ${sy} h3 v2.6 q0 2-1.5 2.8 q-1.5-.8-1.5-2.8 Z" fill="${li < t.castleLevel ? "#f3c34c" : "#5a5148"}" stroke="#6d4a08" stroke-width="0.28" pointer-events="none"/>`;
+        const sx = x - 5.2 + li * 3.6, sy = y - size * 0.90 - 3.6;
+        s += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} h3.2 v2.4 q0 1.9-1.6 2.7 q-1.6-.8-1.6-2.7 Z" fill="${li < t.castleLevel ? "url(#gold)" : "#57493a"}" stroke="#38230a" stroke-width="0.3" pointer-events="none"/>`;
       }
     }
   });
   // mraky a ptáci nad mapou
-  s += `<g class="cloud" style="animation-duration:64s" opacity=".8"><ellipse cx="6" cy="6" rx="7" ry="2.2" fill="#fff"/><ellipse cx="11" cy="4.8" rx="5" ry="1.9" fill="#fff"/></g>
-        <g class="cloud" style="animation-duration:88s; animation-delay:-40s" opacity=".65"><ellipse cx="4" cy="11" rx="6" ry="1.9" fill="#fff"/><ellipse cx="8.6" cy="10" rx="4" ry="1.6" fill="#fff"/></g>
-        <g class="bird" style="animation-duration:23s"><path d="M0 9 q1.6-1.6 3.2 0 q1.6-1.6 3.2 0" stroke="#22354f" stroke-width=".5" fill="none"/></g>`;
+  s += `<g class="cloud" style="animation-duration:64s" opacity=".85"><ellipse cx="6" cy="13.5" rx="7" ry="1.6" fill="#fff"/><ellipse cx="11" cy="12.7" rx="5" ry="1.4" fill="#fff"/></g>
+        <g class="cloud" style="animation-duration:88s; animation-delay:-40s" opacity=".65"><ellipse cx="4" cy="17" rx="6" ry="1.4" fill="#fff"/><ellipse cx="8.6" cy="16.3" rx="4" ry="1.2" fill="#fff"/></g>
+        <g class="bird" style="animation-duration:23s"><path d="M0 15 q1.6-1.6 3.2 0 q1.6-1.6 3.2 0" stroke="#22354f" stroke-width=".5" fill="none"/></g>`;
   // kompas
-  s += `<g transform="translate(93.4,57.6)" opacity=".92"><circle r="4.6" fill="#fdf3d0" stroke="#8a5f08" stroke-width=".5"/><path d="M0-4 L1.1 0 L0 4 L-1.1 0Z" fill="#c8102e"/><path d="M-4 0 L0 1.1 L4 0 L0-1.1Z" fill="#8a5f08"/><text y="-5.6" text-anchor="middle" font-size="2.6" font-weight="800" fill="#fdf3d0">S</text></g>`;
+  s += `<g transform="translate(93.8,50.6)" pointer-events="none"><circle r="4.7" fill="url(#gold)" stroke="#6d4a08" stroke-width=".55"/><circle r="3.3" fill="#fdf3d0" stroke="#8a5f08" stroke-width=".35"/><path d="M0-3.1 L0.95 0 L0 3.1 L-0.95 0Z" fill="#c8102e"/><path d="M-3.1 0 L0 0.95 L3.1 0 L0-0.95Z" fill="#8a5f08"/><text y="-5.9" text-anchor="middle" font-size="2.7" font-weight="900" fill="#ffe9a8" stroke="#38230a" stroke-width=".5" paint-order="stroke">S</text></g>`;
+  // zlatý rám mapy
+  s += `<rect x="0.9" y="10.4" width="98.2" height="45.7" fill="none" stroke="#2e1c05" stroke-width="1.7" pointer-events="none"/><rect x="0.9" y="10.4" width="98.2" height="45.7" fill="none" stroke="url(#gold)" stroke-width="0.65" pointer-events="none"/>`;
   s += `</svg>`;
   return s;
 }
+
+// ---------- geografická mapa ČR v4: skutečné obrysy okresů, tmavý luxusní atlas ----------
+function renderMap(st, opts){
+  const M = window.ImperiumMaps;
+  const V = M && M.cz && M.cz.variants ? M.cz.variants[String(st.territories.length)] : null;
+  if (V && V.regions && V.regions.length === st.territories.length) return renderMapGeo(st, opts, V);
+  return renderMapLegacy(st, opts);
+}
+function ringPathD(ring){ return "M" + ring.map(p=>p[0]+","+p[1]).join("L") + "Z"; }
+function regionPathD(r){ return (r.p || []).map(ringPathD).join("") + (r.h || []).map(ringPathD).join(""); }
+function renderMapGeo(st, opts, V){
+  const M = window.ImperiumMaps.cz;
+  const byName = {}; V.regions.forEach(r=> byName[r.n] = r);
+  const regOf = (t, i) => byName[t.name] || V.regions[i];
+  const owners = {}; st.players.forEach(p=> owners[p.id] = p);
+  const n = st.territories.length;
+  const nameFs = n > 35 ? 1.65 : n > 28 ? 1.85 : 2.05;
+  const valFs = n > 35 ? 2.9 : 3.2;
+  const grads = st.players.map((p,i)=>{
+    const c = p.color || Engine.COLORS[i] || "#888888";
+    return `<linearGradient id="tg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,1.52)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.8)}"/></linearGradient>`;
+  }).join("");
+  const ngrads = ["#a2987f","#8f8672","#aca186"].map((c,i)=>
+    `<linearGradient id="ng${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,1.3)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.76)}"/></linearGradient>`).join("");
+  const allD = st.territories.map((t,i)=> regionPathD(regOf(t,i))).join("");
+  const relief = M.relief || { rivers: [], ridges: [], forests: [] };
+  const dust = Array.from({length: 26}, (_,i)=>{
+    const rx = ((Math.sin(i*91.7)*43758.5)%1+1)%1, ry = ((Math.sin(i*47.3)*12543.2)%1+1)%1;
+    return `<circle cx="${(4+rx*92).toFixed(1)}" cy="${(3+ry*42).toFixed(1)}" r="${(0.14+ (i%3)*0.07).toFixed(2)}" fill="#f6c453" opacity="${(0.10+(i%4)*0.05).toFixed(2)}" class="dust" style="animation-delay:${(i%5)*0.7}s"/>`;
+  }).join("");
+  let s = `<svg viewBox="0 0 100 48" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    ${grads}${ngrads}
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#f3c34c"/><stop offset=".55" stop-color="#d99a1f"/><stop offset="1" stop-color="#a96f0d"/></linearGradient>
+    <radialGradient id="mapbg4" cx="0.5" cy="0.38" r="0.95"><stop offset="0" stop-color="#33475e"/><stop offset=".5" stop-color="#1d2c3d"/><stop offset=".82" stop-color="#101a26"/><stop offset="1" stop-color="#070c13"/></radialGradient>
+    <radialGradient id="vin4" cx="0.5" cy="0.46" r="0.75"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+    <filter id="soft4" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.55"/></filter>
+    <filter id="paint4" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0.55 0.55 0 0"/></filter>
+    <clipPath id="czclip4"><path d="${allD}"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="100" height="48" fill="url(#mapbg4)"/>
+  ${dust}
+  <path d="${allD}" fill="#000" opacity=".5" transform="translate(0.8,1.2)" filter="url(#soft4)"/>
+  <path d="${allD}" fill="none" stroke="url(#gold)" stroke-width="2.2" opacity=".95"/>
+  <path d="${allD}" fill="none" stroke="#120c04" stroke-width="1.3"/>
+  ${st.territories.map((t,i)=>{
+    const owner = t.owner ? owners[t.owner] : null;
+    const fillId = owner ? "tg" + st.players.indexOf(owner) : "ng" + (i % 3);
+    const cls = ["terr", opts.pickable && opts.pickable.includes(t.id) ? "pickable" : "", opts.targetable && opts.targetable.includes(t.id) ? "targetable" : "", opts.selected === t.id ? "selected" : ""].join(" ");
+    return `<path class="${cls}" data-tid="${t.id}" d="${regionPathD(regOf(t,i))}" fill="url(#${fillId})" fill-rule="evenodd"/>`;
+  }).join("")}
+  <g clip-path="url(#czclip4)">
+    <rect x="0" y="0" width="100" height="48" filter="url(#paint4)" opacity=".05" pointer-events="none"/>
+    ${relief.forests.map(f=>`<g opacity=".62" pointer-events="none"><g transform="translate(${(f[0]-1.5).toFixed(1)},${(f[1]-2.6).toFixed(1)}) scale(0.032)"><use href="#art-pine"/></g><g transform="translate(${(f[0]+0.4).toFixed(1)},${(f[1]-2.0).toFixed(1)}) scale(0.026)"><use href="#art-pine"/></g><g transform="translate(${(f[0]-0.5).toFixed(1)},${(f[1]-3.1).toFixed(1)}) scale(0.024)"><use href="#art-tree"/></g></g>`).join("")}
+    ${relief.ridges.map(r=>`<path d="M${r.map(p=>p[0]+","+p[1]).join("L")}" fill="none" stroke="#0d0906" stroke-width="1.7" opacity=".32" stroke-linejoin="round" pointer-events="none"/><path d="M${r.map(p=>p[0]+","+p[1]).join("L")}" fill="none" stroke="#efe3c2" stroke-width="0.55" opacity=".38" transform="translate(-0.2,-0.2)" stroke-linejoin="round" pointer-events="none"/>`).join("")}
+    ${relief.rivers.map(rv=>`<path d="M${rv.p.map(p=>p[0]+","+p[1]).join("L")}" fill="none" stroke="#2c5a7d" stroke-width="1.8" opacity=".5" stroke-linejoin="round" pointer-events="none"/><path d="M${rv.p.map(p=>p[0]+","+p[1]).join("L")}" fill="none" stroke="#9fd2f2" stroke-width="0.9" opacity=".85" stroke-linejoin="round" pointer-events="none"/>`).join("")}
+    ${relief.rivers.filter(rv=>["Vltava","Labe","Morava","Ohře"].includes(rv.n)).map(rv=>{ const p = rv.p[Math.floor(rv.p.length*0.55)]; return `<text x="${p[0]}" y="${(p[1]-1.1).toFixed(1)}" font-size="1.55" font-style="italic" font-weight="700" fill="#cfe9fa" stroke="rgba(10,20,30,.8)" stroke-width="0.45" paint-order="stroke" opacity=".9" pointer-events="none">${rv.n}</text>`; }).join("")}
+  </g>
+  ${st.territories.map((t,i)=>{
+    const r = regOf(t,i);
+    return `<path d="${regionPathD(r)}" fill="none" stroke="#160f04" stroke-width="0.7" opacity=".9" pointer-events="none"/><path d="${regionPathD(r)}" fill="none" stroke="url(#gold)" stroke-width="0.25" opacity=".7" pointer-events="none"/>`;
+  }).join("")}`;
+  st.territories.forEach((t,i)=>{
+    const r = regOf(t,i); const x = r.x, y = r.y;
+    const isCastle = t.type === "castle";
+    const art = isCastle ? "art-castle" : t.kind === "castle" ? "art-castle" : null;
+    const size = isCastle ? 8.8 : 6.8;
+    if (art) s += `<g transform="translate(${(x-size/2).toFixed(1)},${(y+0.7-size*0.90).toFixed(1)}) scale(${(size/100).toFixed(3)})" pointer-events="none"><use href="#${art}"/></g>`;
+    if (t.owner){
+      const col = playerColor(st, t.owner);
+      const fx = x + (art ? size*0.36 : 2.4), fy = y - (art ? size*0.92 : 3.2);
+      s += `<g transform="translate(${fx.toFixed(1)},${fy.toFixed(1)})" pointer-events="none"><rect x="0" y="0" width="0.5" height="5.2" fill="#241703"/><path class="flagwave" d="M0.5 0.3 q3.6-1.3 6.2 0 q-2.9 1.7-6.2 1.5 Z" fill="${col}" stroke="#160f04" stroke-width="0.25"/></g>`;
+    }
+    if (t.type === "strategic") s += `<path d="M${(x+3.6).toFixed(1)} ${(y+2.6).toFixed(1)} l0.85 1.75 1.9.25-1.4 1.35.35 1.9-1.7-.9-1.7.9.35-1.9-1.4-1.35 1.9-.25 Z" fill="url(#gold)" stroke="#7a5200" stroke-width="0.25" pointer-events="none"/>`;
+    const val = Engine.valueOf(t);
+    const anch = x < 13 ? "start" : x > 87 ? "end" : "middle";
+    const lx = x < 13 ? x - 1.5 : x > 87 ? x + 1.5 : x;
+    const dy = (isCastle ? 1.6 : 0) + (i % 2 ? 0.9 : 0); // rozestup popisků proti srážkám sousedů
+    s += `<text x="${lx}" y="${(y+4.7+dy).toFixed(1)}" text-anchor="${anch}" font-size="${valFs}" font-weight="900" fill="#fff7da" stroke="#241703" stroke-width="0.95" paint-order="stroke" pointer-events="none">${val}</text>`;
+    s += `<text x="${lx}" y="${(y+7.4+dy).toFixed(1)}" text-anchor="${anch}" font-size="${nameFs}" font-weight="800" fill="#fffdf2" stroke="rgba(16,10,2,.92)" stroke-width="0.7" paint-order="stroke" pointer-events="none">${t.name}</text>`;
+    if (isCastle){
+      for (let li = 0; li < 3; li++){
+        const sx = x - 3.5 + li * 2.4, sy = y - size * 0.90 - 2.5;
+        s += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} h2.1 v1.6 q0 1.25-1.05 1.8 q-1.05-.55-1.05-1.8 Z" fill="${li < t.castleLevel ? "url(#gold)" : "#4a4238"}" stroke="#241703" stroke-width="0.25" pointer-events="none"/>`;
+      }
+    }
+  });
+  s += `<g transform="translate(94.6,42.6)" pointer-events="none"><circle r="3.9" fill="url(#gold)" stroke="#6d4a08" stroke-width=".5"/><circle r="2.7" fill="#1d2c3d" stroke="#8a5f08" stroke-width=".3"/><path d="M0-2.5 L0.8 0 L0 2.5 L-0.8 0Z" fill="#e04848"/><path d="M-2.5 0 L0 0.8 L2.5 0 L0-0.8Z" fill="#f6c453"/><text y="-5" text-anchor="middle" font-size="2.3" font-weight="900" fill="#ffe9a8" stroke="#241703" stroke-width=".5" paint-order="stroke">S</text></g>`;
+  s += `<rect x="0" y="0" width="100" height="48" fill="url(#vin4)" pointer-events="none"/>`;
+  s += `<rect x="0.7" y="0.7" width="98.6" height="46.6" fill="none" stroke="#120c04" stroke-width="1.5" pointer-events="none"/><rect x="0.7" y="0.7" width="98.6" height="46.6" fill="none" stroke="url(#gold)" stroke-width="0.55" pointer-events="none"/>`;
+  s += `</svg>`;
+  return s;
+}
+
 function playerColor(st, pid){ const p = playerById(st, pid); return p ? (p.color || Engine.COLORS[st.players.indexOf(p)] || "#888") : "#888"; }
 
 // ---------- herní obrazovka ----------
@@ -346,7 +514,7 @@ function renderGame(st){
   $("#game-bottom").innerHTML = bottomHtml;
   $("#btn-sound").addEventListener("click", ()=>{ AudioFX.muted = !AudioFX.muted; localStorage.setItem("imperium_muted", AudioFX.muted ? "1" : "0"); if (AudioFX.muted) AudioFX.musicStop(); else AudioFX.musicStart(); renderGame(st); });
   $("#btn-quit-game").addEventListener("click", ()=>{ tapFx(); clearSession(); hideOverlays(); show("menu"); });
-  $("#map-wrap").innerHTML = renderMap(S, opts);
+  $("#map-wrap").innerHTML = renderMap(S, Object.assign({}, opts, { selected: selectedTerr }));
   document.querySelectorAll(".terr").forEach(el=>{
     el.addEventListener("click", async ()=>{
       tapFx(); selectedTerr = el.dataset.tid;
@@ -367,7 +535,7 @@ function flashMsg(m){ const sp = $("#side-panel"); if (sp) sp.insertAdjacentHTML
 
 // ---------- otázkové překryvy ----------
 function timerRingHTML(sec){
-  return `<div class="timer-ring"><svg width="56" height="56"><circle cx="28" cy="28" r="24" fill="#fdf3d0" stroke="#d8c491" stroke-width="5"/><circle id="timer-arc" cx="28" cy="28" r="24" fill="none" stroke="#c8102e" stroke-width="5" stroke-dasharray="151" stroke-dashoffset="0" stroke-linecap="round"/></svg><div class="timer-num" id="timer-num">${sec}</div></div>`;
+  return `<div class="timer-ring"><svg width="72" height="72"><circle cx="36" cy="36" r="30" fill="#1d2c3d" stroke="#8a5f08" stroke-width="5"/><circle id="timer-arc" cx="36" cy="36" r="30" fill="none" stroke="#e04848" stroke-width="5.5" stroke-dasharray="188.5" stroke-dashoffset="0" stroke-linecap="round"/></svg><div class="timer-num" id="timer-num">${sec}</div></div>`;
 }
 function startTimer(seconds, onTimeout){
   stopTimer(); questionDeadline = Date.now() + seconds * 1000;
@@ -375,13 +543,30 @@ function startTimer(seconds, onTimeout){
   questionTimer = setInterval(()=>{
     const left = Math.max(0, (questionDeadline - Date.now()) / 1000);
     if (num) num.textContent = Math.ceil(left);
-    if (arc) arc.style.strokeDashoffset = String(151 * (1 - left / seconds));
+    if (arc) arc.style.strokeDashoffset = String(188.5 * (1 - left / seconds));
+    if (left <= 5.05 && left > 0.05 && Math.ceil(left) !== Math.ceil(left + 0.12)) AudioFX.tone(1180, 0, .06, "square", .05);
     if (left <= 0){ stopTimer(); onTimeout(); }
   }, 120);
 }
 function fighterHTML(st, pid, side){
   const p = playerById(st.state, pid);
-  return `<div class="duel-fighter ${side}" id="fighter-${side}"><svg viewBox="0 0 100 100"><use href="#char-${p.character}"/></svg><div class="nm" style="color:${playerColor(st.state,pid)}">${esc(p.name)}</div><div class="tiny" id="fighter-state-${side}"></div></div>`;
+  return `<div class="duel-fighter ${side}" id="fighter-${side}" style="--pc:${playerColor(st.state,pid)}"><svg viewBox="0 0 100 100"><use href="#char-${p.character}"/></svg><div class="nm" style="color:${playerColor(st.state,pid)}">${esc(p.name)}</div><div class="tiny" id="fighter-state-${side}"></div></div>`;
+}
+
+function attachKeypad(){
+  const inp = document.getElementById("est-val");
+  if (!inp || document.querySelector(".est-keypad")) return;
+  inp.readOnly = true; inp.setAttribute("inputmode", "none");
+  const pad = document.createElement("div");
+  pad.className = "est-keypad";
+  pad.innerHTML = ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>`<button type="button" class="pad-key${k==="✓" ? " pad-ok" : ""}" data-k="${k}">${k}</button>`).join("");
+  const row = inp.closest(".est-row"); if (row) row.after(pad); else inp.after(pad);
+  pad.querySelectorAll(".pad-key").forEach(b=> b.addEventListener("click", ()=>{
+    const k = b.dataset.k; tapFx();
+    if (k === "⌫") inp.value = inp.value.slice(0, -1);
+    else if (k === "✓"){ const send = document.getElementById("est-send"); if (send) send.click(); }
+    else if (inp.value.length < 9) inp.value += k;
+  }));
 }
 function openEstimateOverlay(st, kind){
   const S = st.state;
@@ -399,6 +584,7 @@ function openEstimateOverlay(st, kind){
     <div style="display:flex; justify-content:center">${timerRingHTML(S.settings.answerSeconds)}</div>
     ${inGame && !mine ? `<div class="est-row"><input class="est-input" id="est-val" type="number" inputmode="decimal" placeholder="Tvůj odhad"><span style="font-weight:800">${esc(q.u || "")}</span><button class="btn btn-gold" id="est-send">Odeslat odhad</button></div>` : `<div class="duel-msg">${mine ? "✓ Odhad odeslán. Čeká se na ostatní…" : "Tato otázka rozhoduje mezi finalisty."}</div>`}
     <div class="duel-msg" id="est-line"></div>`;
+  attachKeypad();
   if (inGame && !mine){
     const send = async ()=>{
       const v = parseFloat(document.getElementById("est-val").value);
@@ -438,6 +624,7 @@ function openDuelOverlay(st){
            : (iAmIn && !myAnswered ? `<div class="est-row"><input class="est-input" id="est-val" type="number" inputmode="decimal" placeholder="Tvůj odhad"><span style="font-weight:800">${esc(q.u || "")}</span><button class="btn btn-gold" id="est-send">Odeslat odhad</button></div>` : `<div class="duel-msg">Rozhoduje přesnost odhadu…</div>`)}
     ${abilities}
     <div class="duel-msg" id="duel-line">${iAmIn ? (myAnswered ? "✓ Odpověď odeslána. Čeká se na soupeře…" : "") : "Souboj sleduješ jako divák."}</div>`;
+  attachKeypad();
   AudioFX.drum();
   updateDuelStates(st);
   if (iAmIn && !myAnswered){

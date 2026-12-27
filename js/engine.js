@@ -21,7 +21,7 @@ const CHARACTERS = ["kral","kralovna","rytir","princezna","carodej","viking","pi
 
 function territoryCount(n){ return COUNTS[n] || 21; }
 
-function buildMap(playerCount, seed){
+function buildMapGrid(playerCount, seed){
   const n = territoryCount(playerCount);
   const rnd = mulberry32(seed || 12345);
   const cols = Math.ceil(Math.sqrt(n * 1.5));
@@ -62,6 +62,28 @@ function buildMap(playerCount, seed){
   for (let i = 0; i < playerCount; i++) castleIdx.push(cand[i % cand.length]);
   byDeg.forEach(t=>{ if (!castleIdx.includes(terr.indexOf(t)) && terr.filter(o=>o.type==="strategic").length < stratCount) t.type = "strategic"; });
   return { territories: terr, castleIdx };
+}
+
+
+function buildMap(playerCount, seed){
+  // Skutečná geografická mapa ČR (ImperiumMaps): regiony ze skutečných okresů, sousedství z reálných hranic.
+  const M = (typeof window !== "undefined" ? window : globalThis).ImperiumMaps;
+  const variant = M && M.cz && M.cz.variants ? M.cz.variants[territoryCount(playerCount)] : null;
+  if (variant && variant.regions && variant.regions.length === territoryCount(playerCount)){
+    const terr = variant.regions.map((r, i)=>({
+      id: "t" + i, name: r.n, kind: r.k,
+      x: r.x, y: r.y,
+      type: "normal", owner: null, castleLevel: 0,
+      neighbors: (r.nb || []).map(j => "t" + j)
+    }));
+    const castleIdx = (variant.castles || []).slice(0, playerCount);
+    // strategická území (~20 %): uzly s nejvíce sousedy mimo hrady
+    const byDeg = [...terr].sort((a, b)=> b.neighbors.length - a.neighbors.length);
+    const stratCount = Math.max(2, Math.round(terr.length * 0.2));
+    byDeg.forEach(t=>{ if (!castleIdx.includes(terr.indexOf(t)) && terr.filter(o=>o.type==="strategic").length < stratCount) t.type = "strategic"; });
+    return { territories: terr, castleIdx };
+  }
+  return buildMapGrid(playerCount, seed);
 }
 
 function valueOf(t){ return t.type === "castle" ? 1000 : t.type === "strategic" ? 300 : 200; }
