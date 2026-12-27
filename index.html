@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b3e">
+<title>IMPERIUM – Souboj vědomostí</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ============ KRESLENÁ GRAFICKÁ KNIHOVNA (jeden autorský styl) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#f3c34c"/><stop offset=".55" stop-color="#d99a1f"/><stop offset="1" stop-color="#a96f0d"/>
+  </linearGradient>
+  <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#cfd4da"/><stop offset="1" stop-color="#8d959f"/>
+  </linearGradient>
+  <linearGradient id="roofR" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e05252"/><stop offset="1" stop-color="#9e2626"/>
+  </linearGradient>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.35"/></filter>
+
+  <!-- HRAD: kamenné hradby, dvě věže, kuželové střechy, brána, vlajky -->
+  <g id="art-castle">
+    <ellipse cx="50" cy="88" rx="40" ry="5" fill="rgba(30,40,20,.25)"/>
+    <path d="M14 88 V58 l6-4 v-6 h6 v6 l4 3 V88 Z" fill="url(#stone)" stroke="#5d646d" stroke-width="1.4"/>
+    <path d="M70 88 V58 l-6-4 v-6 h-6 v6 l-4 3 V88 Z" fill="url(#stone)" stroke="#5d646d" stroke-width="1.4"/>
+    <path d="M10 58 L22 44 L34 58 Z" fill="url(#roofR)" stroke="#7c1d1d" stroke-width="1.2"/>
+    <path d="M66 58 L78 44 L90 58 Z" fill="url(#roofR)" stroke="#7c1d1d" stroke-width="1.2"/>
+    <rect x="22" y="40" width="3" height="10" fill="#6b4a1f"/><path class="flagwave" d="M25 40 q8-3 14 0 q-6 3-14 3 Z" fill="#c8102e"/>
+    <rect x="75" y="40" width="3" height="10" fill="#6b4a1f"/><path class="flagwave" d="M78 40 q8-3 14 0 q-6 3-14 3 Z" fill="#c8102e"/>
+    <path d="M32 88 V50 h36 v38 Z" fill="url(#stone)" stroke="#5d646d" stroke-width="1.4"/>
+    <path d="M32 52 h36 M32 64 h36 M32 76 h36 M44 52 v12 M56 64 v12 M44 76 v12" stroke="#7c838c" stroke-width=".8" fill="none"/>
+    <path d="M28 50 L50 30 L72 50 Z" fill="url(#roofR)" stroke="#7c1d1d" stroke-width="1.2"/>
+    <rect x="48" y="18" width="3" height="13" fill="#6b4a1f"/><path class="flagwave" d="M51 18 q9-3 15 0 q-6 4-15 3 Z" fill="url(#gold)"/>
+    <path d="M43 88 v-12 a7 7 0 0 1 14 0 v12 Z" fill="#54401e" stroke="#3a2c14" stroke-width="1.2"/>
+    <rect x="38" y="58" width="5" height="8" rx="2" fill="#2c3e55"/><rect x="57" y="58" width="5" height="8" rx="2" fill="#2c3e55"/>
+  </g>
+  <!-- MĚSTO: tři domy s věžičkou -->
+  <g id="art-town">
+    <ellipse cx="50" cy="88" rx="38" ry="4" fill="rgba(30,40,20,.22)"/>
+    <path d="M8 88 V66 h20 v22 Z" fill="#e8d9b0" stroke="#8a6d3b" stroke-width="1.2"/><path d="M5 67 L18 55 L31 67 Z" fill="url(#roofR)" stroke="#7c1d1d"/>
+    <path d="M66 88 V62 h24 v26 Z" fill="#dcc79b" stroke="#8a6d3b" stroke-width="1.2"/><path d="M63 63 L78 50 L93 63 Z" fill="#3f6d4e" stroke="#2c4f38"/>
+    <path d="M38 88 V44 h16 v44 Z" fill="#efe3c2" stroke="#8a6d3b" stroke-width="1.2"/><path d="M35 45 L46 30 L57 45 Z" fill="url(#roofR)" stroke="#7c1d1d"/>
+    <rect x="45" y="22" width="2.4" height="9" fill="#6b4a1f"/><path class="flagwave" d="M47 22 q7-2 11 0 q-5 3-11 2 Z" fill="#1450a0"/>
+    <rect x="43" y="70" width="6" height="18" rx="3" fill="#54401e"/><rect x="14" y="74" width="6" height="9" fill="#54401e"/><rect x="74" y="72" width="6" height="10" fill="#54401e"/>
+    <rect x="41" y="52" width="4" height="6" fill="#2c3e55"/><rect x="48" y="52" width="4" height="6" fill="#2c3e55"/>
+  </g>
+  <!-- VESNICE: chalupa a kostelík -->
+  <g id="art-village">
+    <ellipse cx="50" cy="88" rx="34" ry="4" fill="rgba(30,40,20,.22)"/>
+    <path d="M10 88 V70 h26 v18 Z" fill="#f0e4c4" stroke="#8a6d3b" stroke-width="1.2"/><path d="M6 71 L23 58 L40 71 Z" fill="#b5762e" stroke="#7c4d16"/>
+    <path d="M58 88 V56 h18 v32 Z" fill="#efe3c2" stroke="#8a6d3b" stroke-width="1.2"/><path d="M55 57 L67 44 L79 57 Z" fill="url(#roofR)" stroke="#7c1d1d"/>
+    <path d="M64 44 v-10 h6 v10 Z" fill="#efe3c2" stroke="#8a6d3b"/><path d="M62 34 L67 26 L72 34 Z" fill="#3f6d4e"/>
+    <rect x="65" y="36" width="4" height="6" fill="#2c3e55"/><rect x="20" y="76" width="6" height="12" fill="#54401e"/>
+  </g>
+  <!-- LES / STROMY / HORY / MLÝN -->
+  <g id="art-forest">
+    <ellipse cx="50" cy="88" rx="36" ry="4" fill="rgba(30,40,20,.2)"/>
+    <path d="M22 88 a10 12 0 0 1 6-20 a12 14 0 0 1 20-4 a10 12 0 0 1 2 24 Z" fill="#2e7d46" stroke="#1d5c30" stroke-width="1.4"/>
+    <path d="M58 88 a9 11 0 0 1 5-18 a11 12 0 0 1 18-3 a9 11 0 0 1 1 21 Z" fill="#35924f" stroke="#1d5c30" stroke-width="1.4"/>
+    <path d="M40 88 l5-26 5 26 Z" fill="#256b3a"/><path d="M36 70 l9-18 9 18 Z" fill="#2e7d46"/>
+    <rect x="43" y="84" width="4" height="6" fill="#6b4a1f"/>
+  </g>
+  <g id="art-pine">
+    <path d="M50 20 l14 26 h-8 l12 22 H32 l12-22 h-8 Z" fill="#256b3a" stroke="#174d27" stroke-width="1.3"/>
+    <rect x="47" y="66" width="6" height="12" fill="#6b4a1f"/>
+  </g>
+  <g id="art-mountain">
+    <path d="M6 88 L38 34 L54 58 L66 40 L94 88 Z" fill="#8d99a8" stroke="#5d6874" stroke-width="1.4"/>
+    <path d="M30 46 L38 34 L47 47 L42 52 L36 49 L31 52 Z" fill="#f4f8fb"/>
+    <path d="M59 51 L66 40 L74 52 L68 55 L63 53 Z" fill="#f4f8fb"/>
+    <path d="M6 88 L38 34 L44 44 L22 88 Z" fill="rgba(255,255,255,.13)"/>
+  </g>
+  <g id="art-mill">
+    <ellipse cx="50" cy="90" rx="30" ry="4" fill="rgba(30,40,20,.2)"/>
+    <path d="M38 90 L44 44 h12 L62 90 Z" fill="#d9c69c" stroke="#8a6d3b" stroke-width="1.3"/>
+    <path d="M35 46 L50 32 L65 46 Z" fill="url(#roofR)" stroke="#7c1d1d"/>
+    <g stroke="#efe3c2" stroke-width="3.4" stroke-linecap="round"><path d="M50 36 V8 M50 36 H22 M50 36 V64 M50 36 H78"/></g>
+    <g fill="#f6ecd2" stroke="#b49b62"><path d="M50 36 L44 10 h12 Z"/><path d="M50 36 L76 30 v12 Z"/><path d="M50 36 L56 62 H44 Z"/><path d="M50 36 L24 42 V30 Z"/></g>
+    <circle cx="50" cy="36" r="3.4" fill="#54401e"/><rect x="46" y="72" width="8" height="18" rx="3" fill="#54401e"/>
+  </g>
+
+  <!-- ===== PORTRETY PANOVNÍKŮ (kreslené obličeje a kostýmy) ===== -->
+  <g id="char-kral">
+    <path d="M20 100 a30 26 0 0 1 60 0 Z" fill="#9e2626"/><path d="M20 100 a30 26 0 0 1 60 0 Z" fill="none" stroke="#6d1414" stroke-width="2"/>
+    <path d="M38 84 h24 l-4 16 H42 Z" fill="url(#gold)" stroke="#a96f0d" stroke-width="1.4"/>
+    <circle cx="50" cy="52" r="24" fill="#f2c297"/><path d="M26 52 a24 24 0 0 1 48 0 l0-6 a24 18 0 0 0-48 0 Z" fill="#7a4a21"/>
+    <path d="M30 58 q4 16 20 18 q16-2 20-18 q-2 22-20 24 q-18-2-20-24" fill="#8a5a28"/>
+    <circle cx="41" cy="50" r="2.6" fill="#26221e"/><circle cx="59" cy="50" r="2.6" fill="#26221e"/>
+    <path d="M38 44 q3-2 6 0 M56 44 q3-2 6 0" stroke="#5d3a14" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M50 52 v6" stroke="#d89a62" stroke-width="2" stroke-linecap="round"/><path d="M43 66 q7 4 14 0" stroke="#7c3f21" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M28 30 L34 14 L44 26 L50 10 L56 26 L66 14 L72 30 Z" fill="url(#gold)" stroke="#a96f0d" stroke-width="1.6"/>
+    <circle cx="50" cy="24" r="3" fill="#c8102e"/><circle cx="34" cy="22" r="2.2" fill="#1450a0"/><circle cx="66" cy="22" r="2.2" fill="#1d8a4e"/>
+  </g>
+  <g id="char-kralovna">
+    <path d="M18 100 a32 26 0 0 1 64 0 Z" fill="#1450a0"/><path d="M18 100 a32 26 0 0 1 64 0 Z" fill="none" stroke="#0d3468" stroke-width="2"/>
+    <path d="M40 86 h20 l-3 14 H43 Z" fill="url(#gold)"/>
+    <path d="M28 34 q-6 34 4 52 l8-4 q-6-26-4-46 Z M72 34 q6 34-4 52 l-8-4 q6-26 4-46 Z" fill="#5d3a14"/>
+    <circle cx="50" cy="50" r="23" fill="#f6cfa5"/>
+    <path d="M27 48 a23 23 0 0 1 46 0 q-4-16-23-16 q-19 0-23 16" fill="#6d4423"/>
+    <circle cx="41" cy="50" r="2.5" fill="#26221e"/><circle cx="59" cy="50" r="2.5" fill="#26221e"/>
+    <path d="M37 43 q4-2 7 0 M56 43 q4-2 7 0" stroke="#4a2c10" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M43 63 q7 5 14 0" stroke="#b0403a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="29" cy="58" r="3" fill="rgba(230,110,90,.45)"/><circle cx="71" cy="58" r="3" fill="rgba(230,110,90,.45)"/>
+    <path d="M34 26 L38 12 L46 22 L50 8 L54 22 L62 12 L66 26 Z" fill="url(#gold)" stroke="#a96f0d" stroke-width="1.5"/>
+    <circle cx="50" cy="19" r="2.6" fill="#7a3fa0"/>
+  </g>
+  <g id="char-rytir">
+    <path d="M20 100 a30 25 0 0 1 60 0 Z" fill="#9aa5b1"/><path d="M20 100 a30 25 0 0 1 60 0 Z" fill="none" stroke="#5d6874" stroke-width="2"/>
+    <path d="M36 86 h28 M34 93 h32" stroke="#5d6874" stroke-width="2"/>
+    <circle cx="50" cy="52" r="24" fill="#f2c297"/>
+    <path d="M26 50 a24 24 0 0 1 48 0 v-8 a24 20 0 0 0-48 0 Z" fill="#aeb8c2"/>
+    <path d="M26 50 a24 24 0 0 1 48 0 l-3 2 a21 19 0 0 0-42 0 Z" fill="#8d99a8"/>
+    <path d="M50 12 q14 4 10 16 q8-2 12-10 q2 16-14 22 l-8-6 Z" fill="#c8102e"/>
+    <circle cx="41" cy="52" r="2.6" fill="#26221e"/><circle cx="59" cy="52" r="2.6" fill="#26221e"/>
+    <path d="M38 45 q3-2 6 0 M56 45 q3-2 6 0" stroke="#5d3a14" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M50 54 v5" stroke="#d89a62" stroke-width="2" stroke-linecap="round"/><path d="M44 65 q6 3 12 0" stroke="#7c3f21" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M31 62 q-3 12 3 20 M69 62 q3 12-3 20" stroke="#8a5a28" stroke-width="3" fill="none"/>
+  </g>
+  <g id="char-princezna">
+    <path d="M20 100 a30 25 0 0 1 60 0 Z" fill="#c65b8f"/><path d="M20 100 a30 25 0 0 1 60 0 Z" fill="none" stroke="#8f3560" stroke-width="2"/>
+    <path d="M30 36 q-8 30 2 50 l9-3 q-7-24-5-44 Z M70 36 q8 30-2 50 l-9-3 q7-24 5-44 Z" fill="#e8b64c"/>
+    <circle cx="50" cy="50" r="23" fill="#f8d3ac"/>
+    <path d="M27 47 a23 23 0 0 1 46 0 q-6-15-23-15 q-17 0-23 15" fill="#d9a83e"/>
+    <circle cx="41" cy="50" r="2.5" fill="#26221e"/><circle cx="59" cy="50" r="2.5" fill="#26221e"/>
+    <path d="M37 42 q4-2 7 0 M56 42 q4-2 7 0" stroke="#8a6420" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M44 62 q6 4 12 0" stroke="#b0403a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="30" cy="57" r="3" fill="rgba(230,110,90,.5)"/><circle cx="70" cy="57" r="3" fill="rgba(230,110,90,.5)"/>
+    <path d="M33 28 a17 8 0 0 1 34 0 l-3 5 a14 6 0 0 0-28 0 Z" fill="url(#gold)" stroke="#a96f0d" stroke-width="1.4"/><circle cx="50" cy="24" r="2.6" fill="#c65b8f"/>
+  </g>
+  <g id="char-carodej">
+    <path d="M20 100 a30 25 0 0 1 60 0 Z" fill="#4a2f7a"/><path d="M20 100 a30 25 0 0 1 60 0 Z" fill="none" stroke="#2e1c50" stroke-width="2"/>
+    <circle cx="50" cy="50" r="23" fill="#f2c297"/>
+    <path d="M34 56 q2 26 16 30 q14-4 16-30 q-6 10-16 10 q-10 0-16-10" fill="#e8e8e8"/>
+    <path d="M36 60 q14 8 28 0 l-3 18 q-11 6-22 0 Z" fill="#f4f4f4"/>
+    <circle cx="41" cy="48" r="2.5" fill="#26221e"/><circle cx="59" cy="48" r="2.5" fill="#26221e"/>
+    <path d="M36 41 q5-3 9 0 M55 41 q5-3 9 0" stroke="#c9c9c9" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M22 34 L50 2 L78 34 q-28 9-56 0 Z" fill="#5a3a94" stroke="#2e1c50" stroke-width="1.6"/>
+    <path d="M40 20 l2 4 4 2-4 2-2 4-2-4-4-2 4-2 Z M60 12 l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4 Z" fill="#ffe9a8"/>
+  </g>
+  <g id="char-viking">
+    <path d="M20 100 a30 25 0 0 1 60 0 Z" fill="#6d4a2f"/><path d="M20 100 a30 25 0 0 1 60 0 Z" fill="none" stroke="#46301c" stroke-width="2"/>
+    <circle cx="50" cy="52" r="24" fill="#eeb98c"/>
+    <path d="M28 60 q3 18 22 20 q19-2 22-20 q-3 8-10 10 l-2-8 q-10 4-20 0 l-2 8 q-7-2-10-10" fill="#b5502a"/>
+    <path d="M14 34 q12 8 22 2 q-12 2-18 12 q-6-8-4-14 M86 34 q-12 8-22 2 q12 2 18 12 q6-8 4-14" fill="#d9d9d9" stroke="#9a9a9a" stroke-width="1.4"/>
+    <path d="M26 46 a24 22 0 0 1 48 0 l-4 3 a20 16 0 0 0-40 0 Z" fill="#9aa5b1" stroke="#5d6874" stroke-width="1.4"/>
+    <circle cx="41" cy="52" r="2.6" fill="#26221e"/><circle cx="59" cy="52" r="2.6" fill="#26221e"/>
+    <path d="M37 45 q4-2 7 0 M56 45 q4-2 7 0" stroke="#7a3418" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M50 54 v5" stroke="#d89a62" stroke-width="2" stroke-linecap="round"/><path d="M44 64 q6 3 12 0" stroke="#7c3f21" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </g>
+  <g id="char-pirat">
+    <path d="M20 100 a30 25 0 0 1 60 0 Z" fill="#274b63"/><path d="M20 100 a30 25 0 0 1 60 0 Z" fill="none" stroke="#16303f" stroke-width="2"/>
+    <circle cx="50" cy="52" r="24" fill="#e8b184"/>
+    <path d="M27 44 a23 20 0 0 1 46 0 l-2 6 a21 16 0 0 0-42 0 Z" fill="#8c2f39"/>
+    <path d="M24 36 q26-14 52 0 l4 8 q-30-10-60 0 Z" fill="#a83a44" stroke="#6d1f27" stroke-width="1.4"/>
+    <circle cx="59" cy="51" r="6.5" fill="#26221e"/><path d="M30 38 L66 58" stroke="#26221e" stroke-width="2.4"/>
+    <circle cx="40" cy="51" r="2.6" fill="#26221e"/>
+    <path d="M36 44 q4-2 7 0" stroke="#4a2c10" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M42 66 q8 5 16-1" stroke="#7c3f21" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M33 62 q2 12 12 16 M67 62 q-2 12-12 16" stroke="#5d3a14" stroke-width="3" fill="none"/>
+    <circle cx="73" cy="66" r="3" fill="url(#gold)" stroke="#a96f0d"/>
+  </g>
+  <g id="char-cisar">
+    <path d="M20 100 a30 25 0 0 1 60 0 Z" fill="#5a2d82"/><path d="M20 100 a30 25 0 0 1 60 0 Z" fill="none" stroke="#3a1a58" stroke-width="2"/>
+    <path d="M30 88 q20 8 40 0 l3 12 H27 Z" fill="url(#gold)" opacity=".85"/>
+    <circle cx="50" cy="52" r="24" fill="#f0bd8e"/>
+    <path d="M26 50 a24 24 0 0 1 48 0 l0-5 a24 19 0 0 0-48 0 Z" fill="#4a4a4a"/>
+    <path d="M28 34 q-4 10 2 18 M72 34 q4 10-2 18 M33 28 q-2 8 1 14 M67 28 q2 8-1 14" stroke="#3f7a3a" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <circle cx="41" cy="52" r="2.6" fill="#26221e"/><circle cx="59" cy="52" r="2.6" fill="#26221e"/>
+    <path d="M37 45 q4-2 7 0 M56 45 q4-2 7 0" stroke="#3a3a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M50 54 v5" stroke="#d89a62" stroke-width="2" stroke-linecap="round"/><path d="M44 66 q6 3 12 0" stroke="#7c3f21" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M36 70 q14 8 28 0 l-2 10 q-12 5-24 0 Z" fill="#6e6e6e"/>
+  </g>
+</defs>
+</svg>
+
+<!-- Výzva k otočení telefonu -->
+<div id="rotate-overlay" hidden>
+  <div class="rotate-card">
+    <svg viewBox="0 0 120 90" class="rotate-art">
+      <rect x="38" y="18" width="44" height="30" rx="6" transform="rotate(90 60 45)" fill="#132a52" stroke="#f3c34c" stroke-width="3"/>
+      <path d="M28 62 a40 40 0 0 1 64 0" fill="none" stroke="#f3c34c" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 8"/>
+      <path d="M92 52 l2 12-12-4 Z" fill="#f3c34c"/>
+    </svg>
+    <h2>Otoč telefon na šířku</h2>
+    <p>IMPERIUM se hraje na šířku — jako správná královská bitva.</p>
+  </div>
+</div>
+
+<div id="app">
+  <!-- ÚVOD -->
+  <section id="screen-intro" class="screen active">
+    <div class="intro-scene" id="intro-scene"></div>
+    <div class="intro-logo">
+      <div class="logo-crown">♛</div>
+      <h1>IMPERIUM</h1>
+      <p class="logo-sub">SOUBOJ VĚDOMOSTÍ</p>
+      <p class="logo-motto">Dobývej vědomostmi. Vládni strategií.</p>
+      <button class="btn btn-gold btn-big" id="btn-enter">⚔ Vstoupit do království</button>
+      <p class="tiny" id="backend-note"></p>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="screen-menu" class="screen">
+    <div class="menu-scene" id="menu-scene"></div>
+    <div class="menu-panel panel">
+      <h2 class="gold-title">Hlavní menu</h2>
+      <div class="menu-grid">
+        <button class="btn btn-gold" data-nav="create">🏰 Vytvořit hru</button>
+        <button class="btn btn-blue" data-nav="join">🔑 Připojit se PINem</button>
+        <button class="btn btn-green" id="btn-solo">🤖 Hrát proti AI</button>
+        <button class="btn btn-purple" id="btn-rules">📜 Pravidla hry</button>
+      </div>
+      <div class="profile-mini">
+        <label>Tvoje přezdívka <input id="inp-name" maxlength="20" placeholder="Vládce"></label>
+        <div class="char-row" id="char-row"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VYTVOŘIT -->
+  <section id="screen-create" class="screen">
+    <div class="panel form-panel">
+      <h2 class="gold-title">🏰 Vytvořit hru</h2>
+      <div class="form-grid">
+        <label>Počet hráčů (vč. tebe)
+          <select id="sel-players"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label>Režim
+          <select id="sel-mode"><option value="classic">Klasická bitva</option><option value="family">Rodinná bitva (nikdo nevypadává)</option></select></label>
+        <label>Počet kol dobývání
+          <select id="sel-rounds"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
+        <label>Čas na odpověď
+          <select id="sel-time"><option>15</option><option selected>20</option><option>30</option></select></label>
+      </div>
+      <p class="hint">Chybějící hráče můžeš v lobby doplnit AI soupeři, nebo počkat na přátele s PINem.</p>
+      <div class="row-btns">
+        <button class="btn" data-nav="menu">← Zpět</button>
+        <button class="btn btn-gold" id="btn-create">Vytvořit místnost</button>
+      </div>
+      <p class="err" id="create-err"></p>
+    </div>
+  </section>
+
+  <!-- PŘIPOJIT -->
+  <section id="screen-join" class="screen">
+    <div class="panel form-panel">
+      <h2 class="gold-title">🔑 Připojit se ke hře</h2>
+      <p class="hint">Zadej šestimístný PIN od hostitele. Žádný účet ani registrace — jen odkaz a PIN.</p>
+      <input id="inp-pin" class="pin-input" inputmode="numeric" maxlength="6" placeholder="––––––">
+      <div class="row-btns">
+        <button class="btn" data-nav="menu">← Zpět</button>
+        <button class="btn btn-gold" id="btn-join">Vstoupit do místnosti</button>
+      </div>
+      <p class="err" id="join-err"></p>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="screen-lobby" class="screen">
+    <div class="panel lobby-panel">
+      <div class="lobby-head">
+        <h2 class="gold-title">👑 Královská síň</h2>
+        <div class="pin-badge">PIN místnosti: <b id="lobby-pin">––––––</b></div>
+      </div>
+      <div class="thrones" id="thrones"></div>
+      <div class="row-btns lobby-btns">
+        <button class="btn" id="btn-leave">Opustit</button>
+        <button class="btn btn-blue" id="btn-addbot">🤖 Přidat AI soupeře</button>
+        <button class="btn btn-green" id="btn-ready">✓ Jsem připraven</button>
+        <button class="btn btn-gold" id="btn-start">⚔ Spustit hru</button>
+      </div>
+      <p class="err" id="lobby-err"></p>
+    </div>
+  </section>
+
+  <!-- HRA -->
+  <section id="screen-game" class="screen">
+    <div class="game-top" id="game-top"></div>
+    <div class="game-main">
+      <div class="map-wrap" id="map-wrap"></div>
+      <aside class="side-panel" id="side-panel"></aside>
+    </div>
+    <div class="game-bottom" id="game-bottom"></div>
+  </section>
+
+  <!-- SOUBOJ / OTÁZKA (překryv) -->
+  <div id="duel-overlay" hidden>
+    <div class="duel-stage" id="duel-stage"></div>
+  </div>
+
+  <!-- FINÁLE -->
+  <div id="finale-overlay" hidden>
+    <canvas id="finale-canvas"></canvas>
+    <div class="finale-card panel" id="finale-card"></div>
+  </div>
+
+  <!-- PRAVIDLA -->
+  <div id="rules-overlay" hidden>
+    <div class="panel rules-panel">
+      <h2 class="gold-title">📜 Pravidla hry</h2>
+      <div class="rules-text">
+        <p><b>1. Rozdělení království:</b> Všichni odpoví na odhadovou otázku. Podle přesnosti (při shodě rychlosti) si v pořadí vybíráte sousední neutrální území, dokud není mapa rozdělená.</p>
+        <p><b>2. Dobývání:</b> Ve svém tahu útočíš na sousední nepřátelské území. Oba hráči odpovídají současně: správně + soupeř špatně = území je tvé. Oba správně = rozhodne odhadová otázka. Jinak obránce území ubrání.</p>
+        <p><b>3. Hlavní hrady:</b> Mají 3 obrany — opevnění, hradby, citadelu. Tři vyhrané útoky hrad zboří. V klasickém režimu vítěz získá všechna území poraženého.</p>
+        <p><b>4. Body:</b> Hrad 1 000, strategické území 300, běžné 200. Vyhrává nejvyšší skóre po posledním kole, nebo kdo ovládne celou mapu. Při shodě rozhodne závěrečný odhad.</p>
+      </div>
+      <button class="btn btn-gold" id="btn-rules-close">Rozumím</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/server.js"></script>
+<script src="js/backend.js"></script>
+<script src="js/app.js"></script>
+<script>if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>

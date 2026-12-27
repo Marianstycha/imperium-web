@@ -1,0 +1,228 @@
+/* IMPERIUM — malovaný herní styl: pergamen, zlato, temná modř. Landscape-first. */
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none}
+html,body{height:100%; margin:0}
+body{
+  font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif; color:#2c1e0e;
+  background:#0d1b3e radial-gradient(120% 130% at 50% 0%, #1b3263 0%, #0d1b3e 55%, #070f24 100%);
+  overflow:hidden; height:100dvh;
+}
+#app{position:fixed; inset:0}
+.screen{position:absolute; inset:0; display:none; padding:10px; overflow:hidden}
+.screen.active{display:flex; align-items:center; justify-content:center; animation:screenIn .45s cubic-bezier(.2,.9,.25,1)}
+@keyframes screenIn{from{opacity:0; transform:scale(1.04)}to{opacity:1; transform:scale(1)}}
+h1,h2{font-family:Georgia,"Times New Roman",serif; margin:0}
+.gold-title{
+  font-size:clamp(20px,3.4vw,30px); letter-spacing:.5px; text-align:center;
+  background:linear-gradient(180deg,#ffe9a8,#f3c34c 45%,#c07f10 60%,#f7d774);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));
+}
+.tiny{font-size:11px; opacity:.75; text-align:center}
+.hint{font-size:13px; text-align:center; margin:6px 0; color:#5a4630}
+.err{color:#a31212; font-weight:700; min-height:18px; text-align:center; margin:4px 0 0}
+
+/* ---------- Panely: pergamen se zlatým rámem ---------- */
+.panel{
+  background:
+    radial-gradient(140% 120% at 20% 0%, rgba(255,250,230,.9), rgba(255,250,230,0) 55%),
+    repeating-linear-gradient(93deg, rgba(160,120,50,.05) 0 3px, transparent 3px 7px),
+    linear-gradient(160deg,#f7ead0,#eed9ac 60%,#e3c98f);
+  border:3px solid #b8860b; border-radius:16px;
+  box-shadow:0 0 0 2px #6d4a08, 0 0 0 6px #f3c34c, 0 14px 44px rgba(0,0,0,.6), inset 0 0 44px rgba(160,110,30,.25);
+  padding:14px 18px; max-width:min(880px,96vw); max-height:94dvh; overflow:auto;
+}
+/* ---------- Tlačítka ---------- */
+.btn{
+  font-family:inherit; font-weight:800; font-size:clamp(14px,2vw,17px); color:#fff; cursor:pointer;
+  background:linear-gradient(180deg,#7d8aa0,#55627a); border:2px solid #2e3a4f; border-radius:12px;
+  padding:11px 16px; min-height:48px; box-shadow:0 4px 0 #232c3d, 0 8px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .07s, filter .15s; text-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+.btn:active{transform:translateY(3px) scale(.98); box-shadow:0 1px 0 #232c3d}
+.btn-gold{background:linear-gradient(180deg,#ffe9a8,#f3c34c 45%,#d99a1f); color:#4a2f00; border-color:#8a5f08; box-shadow:0 4px 0 #8a5f08,0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 #fff8}
+.btn-blue{background:linear-gradient(180deg,#3f74c9,#2456a3); border-color:#16345f; box-shadow:0 4px 0 #16345f,0 8px 16px rgba(0,0,0,.35)}
+.btn-green{background:linear-gradient(180deg,#43b968,#268046); border-color:#14532a; box-shadow:0 4px 0 #14532a,0 8px 16px rgba(0,0,0,.35)}
+.btn-purple{background:linear-gradient(180deg,#8a5fc0,#5f3696); border-color:#3a1f63; box-shadow:0 4px 0 #3a1f63,0 8px 16px rgba(0,0,0,.35)}
+.btn-big{font-size:clamp(17px,2.6vw,22px); padding:14px 26px; min-height:58px}
+.btn:disabled{filter:grayscale(.7) brightness(.8); pointer-events:none}
+.row-btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px}
+
+/* ---------- Úvod a menu ---------- */
+#screen-intro{flex-direction:column; padding:0}
+.intro-scene,.menu-scene{position:absolute; inset:0; overflow:hidden}
+.intro-scene svg,.menu-scene svg{width:100%; height:100%}
+.intro-logo{position:relative; text-align:center; padding:10px 22px; animation:logoIn 1s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes logoIn{from{opacity:0; transform:translateY(26px) scale(.9)}to{opacity:1; transform:none}}
+.logo-crown{font-size:clamp(34px,7vh,58px); color:#f3c34c; text-shadow:0 3px 0 #a96f0d, 0 10px 26px rgba(0,0,0,.6); animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.intro-logo h1{
+  font-size:clamp(40px,10vh,74px); letter-spacing:6px;
+  background:linear-gradient(180deg,#fff3c4,#f3c34c 40%,#b57a0d 58%,#ffe9a8);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 3px 0 #6d4a08) drop-shadow(0 10px 22px rgba(0,0,0,.65));
+}
+.logo-sub{color:#ffe9a8; letter-spacing:8px; font-weight:800; margin:2px 0; text-shadow:0 2px 8px #000}
+.logo-motto{color:#dbe7ff; font-style:italic; margin:4px 0 14px; text-shadow:0 2px 6px #000}
+.menu-panel{position:relative; width:min(680px,94vw)}
+.menu-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0}
+.profile-mini{display:flex; align-items:center; gap:14px; justify-content:center; flex-wrap:wrap}
+.profile-mini label{font-weight:700; font-size:14px}
+input,select{
+  font-family:inherit; font-size:16px; padding:9px 10px; border-radius:10px; border:2px solid #a9822f;
+  background:#fffaf0; color:#2c1e0e; min-height:44px;
+}
+.char-row{display:flex; gap:6px}
+.char-pick{width:52px; height:52px; border-radius:50%; border:3px solid transparent; background:#fff3; cursor:pointer; padding:2px; transition:transform .1s}
+.char-pick svg{width:100%; height:100%}
+.char-pick.sel{border-color:#d99a1f; background:#ffe9a8; transform:scale(1.1)}
+.char-pick:active{transform:scale(.94)}
+
+/* ---------- Formuláře ---------- */
+.form-panel{width:min(720px,95vw)}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; margin:10px 0}
+.form-grid label{font-weight:700; font-size:13.5px; display:flex; flex-direction:column; gap:4px}
+.pin-input{display:block; margin:8px auto; width:min(340px,80vw); text-align:center; font-size:34px; letter-spacing:12px; font-weight:800; padding:8px}
+
+/* ---------- Lobby ---------- */
+.lobby-panel{width:min(860px,96vw)}
+.lobby-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.pin-badge{background:#13294f; color:#ffe9a8; padding:7px 14px; border-radius:10px; border:2px solid #f3c34c; font-size:15px}
+.pin-badge b{font-size:20px; letter-spacing:3px}
+.thrones{display:flex; gap:10px; justify-content:center; margin:12px 0; flex-wrap:wrap}
+.throne{
+  width:118px; text-align:center; background:linear-gradient(180deg,#fff8e6,#f3dfae); border:2.5px solid #a9822f; border-radius:12px; padding:8px 4px;
+  animation:throneIn .4s cubic-bezier(.2,.9,.3,1.3);
+}
+@keyframes throneIn{from{opacity:0; transform:translateY(14px) scale(.85)}to{opacity:1; transform:none}}
+.throne svg{width:62px; height:62px}
+.throne .nm{font-weight:800; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.throne .st{font-size:11.5px; font-weight:700}
+.throne.ready{border-color:#268046; box-shadow:0 0 0 2px #43b968, 0 6px 14px rgba(0,0,0,.25)}
+.throne.empty{opacity:.45; border-style:dashed}
+.throne .crown-seat{font-size:19px}
+
+/* ---------- Hra ---------- */
+#screen-game{flex-direction:column; padding:6px; align-items:stretch; justify-content:flex-start}
+.game-top{display:flex; gap:6px; justify-content:center; flex-wrap:nowrap; overflow:hidden; min-height:46px}
+.player-chip{
+  display:flex; align-items:center; gap:6px; background:linear-gradient(180deg,#fdf3d0,#ecd39a);
+  border:2.5px solid #8a6d2f; border-radius:24px; padding:2px 12px 2px 3px; font-weight:800; font-size:13px;
+  box-shadow:0 3px 8px rgba(0,0,0,.4); white-space:nowrap;
+}
+.player-chip svg{width:34px; height:34px}
+.player-chip.turn{border-color:#f3c34c; box-shadow:0 0 0 3px #f3c34c, 0 0 18px #f3c34c; animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.player-chip.dead{opacity:.45; filter:grayscale(.8)}
+.player-chip .sc{color:#7a5200}
+.game-main{flex:1; display:flex; gap:8px; min-height:0; margin-top:6px}
+.map-wrap{
+  flex:1; position:relative; border-radius:16px; overflow:hidden; min-width:0;
+  border:3px solid #b8860b; box-shadow:0 0 0 2px #6d4a08, 0 0 0 5px #f3c34c, 0 12px 30px rgba(0,0,0,.55);
+  background:radial-gradient(120% 120% at 50% 30%, #33507e, #16294d 70%, #0d1b3e);
+}
+.map-wrap svg{width:100%; height:100%; display:block}
+.side-panel{
+  width:236px; flex:none; display:flex; flex-direction:column; gap:8px; overflow:auto;
+  background:linear-gradient(160deg,#f7ead0,#e9d5a4); border:3px solid #b8860b; border-radius:14px;
+  box-shadow:0 0 0 2px #6d4a08, inset 0 0 30px rgba(160,110,30,.2); padding:10px;
+}
+.side-panel h3{margin:0; font-family:Georgia,serif; font-size:16px; color:#6d4a08}
+.phase-text{font-size:14px; font-weight:700; line-height:1.35}
+.log{font-size:11.5px; line-height:1.45; color:#4a3820; border-top:1.5px dashed #a9822f; padding-top:6px}
+.log div{margin-bottom:3px}
+.game-bottom{display:flex; gap:8px; justify-content:center; align-items:center; min-height:52px; margin-top:6px; flex-wrap:wrap}
+.terr{cursor:pointer; transition:filter .15s}
+.terr:hover{filter:brightness(1.12)}
+.terr.targetable{animation:targetGlow 1s infinite}
+@keyframes targetGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35) drop-shadow(0 0 6px #ffe9a8)}}
+.terr.pickable{animation:targetGlow 1s infinite}
+.flagwave{transform-origin:left center; animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:skewY(0deg)}50%{transform:skewY(-4deg)}}
+.smoke{animation:smokeUp 3.4s linear infinite; opacity:0}
+@keyframes smokeUp{0%{transform:translateY(0) scale(.6); opacity:0}25%{opacity:.55}100%{transform:translateY(-16px) scale(1.5); opacity:0}}
+.cloud{animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-16%)}to{transform:translateX(116%)}}
+.bird{animation:fly linear infinite}
+@keyframes fly{from{transform:translateX(-8%) translateY(0)}50%{transform:translateX(46%) translateY(-2.5%)}to{transform:translateX(104%) translateY(0)}}
+.score-float{animation:scoreFloat 1.2s ease-out forwards; font-weight:900}
+@keyframes scoreFloat{from{opacity:1; transform:translateY(0)}to{opacity:0; transform:translateY(-26px)}}
+
+/* ---------- Souboj ---------- */
+#duel-overlay,#finale-overlay,#rules-overlay{position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; background:rgba(5,8,20,.72); backdrop-filter:blur(2px)}
+#duel-overlay[hidden],#finale-overlay[hidden],#rules-overlay[hidden]{display:none}
+.duel-stage{
+  width:min(1060px,97vw); max-height:96dvh; overflow:auto; border-radius:18px; padding:12px 16px;
+  background:radial-gradient(130% 120% at 50% 0%, rgba(255,248,225,.95), rgba(255,248,225,0) 60%), linear-gradient(160deg,#f7ead0,#ecd9ac 65%,#dfc48c);
+  border:3px solid #b8860b; box-shadow:0 0 0 2px #6d4a08, 0 0 0 6px #f3c34c, 0 20px 60px rgba(0,0,0,.7);
+  animation:duelIn .5s cubic-bezier(.2,.9,.3,1.15);
+}
+@keyframes duelIn{from{opacity:0; transform:scale(.86)}to{opacity:1; transform:scale(1)}}
+.duel-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.duel-fighter{text-align:center; width:118px; flex:none; animation:fighterIn .55s cubic-bezier(.2,.9,.3,1.2)}
+.duel-fighter.right{animation-name:fighterInR}
+@keyframes fighterIn{from{transform:translateX(-46px); opacity:0}to{transform:none; opacity:1}}
+@keyframes fighterInR{from{transform:translateX(46px); opacity:0}to{transform:none; opacity:1}}
+.duel-fighter svg{width:92px; height:92px; filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.duel-fighter .nm{font-weight:900; font-size:14px}
+.duel-fighter.happy svg{animation:happy .6s ease}
+.duel-fighter.sad svg{animation:sad .6s ease}
+@keyframes happy{0%,100%{transform:translateY(0)}30%{transform:translateY(-12px) rotate(-3deg)}60%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes sad{0%,100%{transform:none}40%{transform:translateY(5px) rotate(2deg)}70%{transform:translateY(5px) rotate(-2deg)}}
+.vs-medal{
+  width:74px; height:74px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-family:Georgia,serif; font-weight:900; font-size:27px; color:#4a2f00;
+  background:radial-gradient(circle at 35% 30%, #fff3c4, #f3c34c 55%, #c07f10);
+  border:3px solid #8a5f08; box-shadow:0 8px 20px rgba(0,0,0,.45), inset 0 2px 4px #fff;
+  animation:vsIn .5s .25s cubic-bezier(.2,.9,.3,1.5) backwards;
+}
+@keyframes vsIn{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}
+.timer-ring{position:relative; width:56px; height:56px; flex:none}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-num{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:19px}
+.question-text{font-family:Georgia,serif; font-size:clamp(19px,3.4vw,27px); font-weight:700; text-align:center; margin:8px 4px; line-height:1.25}
+.cat-badge{display:inline-block; background:#13294f; color:#ffe9a8; font-size:12px; font-weight:800; padding:3px 10px; border-radius:20px; border:1.5px solid #f3c34c}
+.answers{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px}
+.answer-btn{
+  font-family:inherit; font-size:clamp(15px,2.3vw,19px); font-weight:800; min-height:56px; cursor:pointer; color:#fff8e8;
+  background:linear-gradient(180deg,#8a5a2a,#6d4420); border:2.5px solid #4a2c10; border-radius:12px; padding:10px;
+  box-shadow:0 4px 0 #3a2008, inset 0 1px 0 rgba(255,255,255,.35); transition:transform .07s;
+}
+.answer-btn:active{transform:translateY(3px) scale(.98)}
+.answer-btn.sel{background:linear-gradient(180deg,#3f74c9,#2456a3); border-color:#16345f}
+.answer-btn.correct{background:linear-gradient(180deg,#43b968,#268046); border-color:#14532a}
+.answer-btn.wrong{background:linear-gradient(180deg,#d95555,#a32727); border-color:#5f1414}
+.est-row{display:flex; gap:10px; justify-content:center; align-items:center; margin-top:8px; flex-wrap:wrap}
+.est-input{font-size:24px; font-weight:800; text-align:center; width:190px}
+.duel-msg{text-align:center; font-weight:800; font-size:16px; min-height:22px; margin-top:8px}
+.explain{text-align:center; font-size:13.5px; color:#5a4630; margin-top:4px}
+
+/* ---------- Finále ---------- */
+#finale-canvas{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.finale-card{position:relative; text-align:center; width:min(700px,94vw)}
+.finale-card svg.winner-art{width:130px; height:130px; animation:bob 2.4s ease-in-out infinite}
+.finale-table{margin:10px auto; border-collapse:collapse; font-size:14.5px}
+.finale-table td,.finale-table th{padding:4px 12px; border-bottom:1.5px dashed #a9822f}
+.rules-panel{width:min(680px,94vw)}
+.rules-text{font-size:14.5px; line-height:1.5; text-align:left}
+
+/* ---------- Otočení telefonu ---------- */
+#rotate-overlay{display:none}
+@media (orientation:portrait) and (max-width:860px){
+  #rotate-overlay{display:flex; position:fixed; inset:0; z-index:99; align-items:center; justify-content:center; background:radial-gradient(120% 130% at 50% 0%, #1b3263, #070f24); padding:20px}
+  #app{visibility:hidden}
+}
+.rotate-card{text-align:center; color:#ffe9a8}
+.rotate-card h2{font-size:26px; margin:8px 0}
+.rotate-card p{color:#dbe7ff}
+.rotate-art{width:150px; animation:bob 2s ease-in-out infinite}
+
+/* ---------- Úzká landscape výška ---------- */
+@media (max-height:430px){
+  .panel{padding:10px 14px}
+  .menu-grid .btn{min-height:44px}
+  .char-pick{width:44px; height:44px}
+  .throne{width:102px} .throne svg{width:50px; height:50px}
+  .duel-fighter svg{width:70px; height:70px}
+  .vs-medal{width:58px; height:58px; font-size:21px}
+  .answer-btn{min-height:48px}
+}
