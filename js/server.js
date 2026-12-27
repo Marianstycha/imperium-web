@@ -50,7 +50,8 @@ class ImperiumServer {
     const existing = this.findPlayer(room, deviceToken);
     if (existing) return { ok: true, pin, playerId: existing.id, rejoined: true }; // idempotentní
     if (room.status !== "lobby") return { error: "already_started", message: "Hra v této místnosti už běží." };
-    if (room.players.length >= 6) return { error: "full", message: "Místnost je plná (max. 6 hráčů)." };
+    const maxP = (room.settings && room.settings.players) || 6;
+    if (room.players.length >= maxP) return { error: "full", message: "Místnost je plná (max. " + maxP + " hráčů)." };
     const p = this.addPlayer(room, deviceToken, name, character, false);
     this.save();
     return { ok: true, pin, playerId: p.id };
@@ -66,7 +67,7 @@ class ImperiumServer {
     const room = this.room(pin); if (!room) return { error: "room_not_found" };
     if (room.hostToken !== deviceToken) return { error: "host_only" };
     if (room.status !== "lobby") return { error: "already_started" };
-    if (room.players.length >= 6) return { error: "full" };
+    if (room.players.length >= ((room.settings && room.settings.players) || 6)) return { error: "full", message: "Místnost je plná." };
     const names = ["Král Počítač I.","Moudrá Sovana","Rytíř Algoritm","Královna Databáze","Baron Binár","Vévoda Vektor"];
     const bot = this.addPlayer(room, "ai_" + Math.random().toString(36).slice(2,9), names[room.players.length % names.length], null, true);
     bot.ready = true; bot.personality = personality || ["beginner","advanced","expert","aggressive","defensive","careful","wild"][room.players.length % 7];
@@ -233,7 +234,7 @@ class ImperiumServer {
     const room = this.room(pin);
     if (!room) return { error: "room_not_found", message: "Místnost s tímto PINem neexistuje." };
     const me = this.findPlayer(room, deviceToken);
-    const out = { ok: true, pin, status: room.status, isHost: room.hostToken === deviceToken, myPlayerId: me ? me.id : null,
+    const out = { ok: true, pin, status: room.status, isHost: room.hostToken === deviceToken, myPlayerId: me ? me.id : null, settings: room.settings || {},
       players: room.players.map(p=>({ id: p.id, name: p.name, character: p.character, isAI: p.isAI, ready: p.ready })) };
     if (room.state){
       const st = clone(room.state);

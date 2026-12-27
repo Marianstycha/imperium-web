@@ -12,7 +12,7 @@ declare
   r imperium_rooms; v_players jsonb; v_np int; v_n int; v_cols int; v_rows int;
   names text[] := array['Praha','Karlštejn','Kutná Hora','Mělník','Krkonoše','Český Krumlov','Tábor','Plzeň','Loket','Cheb','Karlovy Vary','Bečov','Žatec','Litoměřice','Děčín','Šumava','České Švýcarsko','Liberec','Jizerské hory','Orlické hory','Pardubice','Hradec Králové','Kuks','Adršpach','Broumov','Moravský Krumlov','Brno','Olomouc','Kroměříž','Telč','Třebíč','Jihlava','Znojmo','Mikulov','Lednice','Beskydy','Ostrava','Opava','Štramberk','Rožnov','Bouzov','Konopiště'];
   kinds text[] := array['castle-city','castle','town','town','mountain','castle','town','town','castle','town','town','castle','town','town','town','forest','forest','town','mountain','mountain','town','town','village','forest','town','castle','town','town','town','town','town','town','town','town','castle','mountain','town','town','village','village','castle','castle'];
-  colors text[] := array['#c8102e','#1450a0','#1d8a4e','#7a3fa0','#e07b00','#0e7d86'];
+  colors text[] := array['#c8102e','#1450a0','#1d9e57','#d9a514','#7a3fa0','#0e9db0'];
   xs float[] := '{}'; ys float[] := '{}'; neis jsonb[] := '{}';
   v_terr jsonb := '[]'::jsonb; i int; j int; gx int; gy int;
   v_cand int[]; v_castles int[] := '{}'; v_strat int; v_deg int;
@@ -82,9 +82,9 @@ begin
   for i in 0..v_np - 1 loop
     v_terr := jsonb_set(v_terr, array[v_castles[i + 1]::text], jsonb_set(v_terr -> v_castles[i + 1], '{owner}', to_jsonb(v_players -> i ->> 'id')));
   end loop;
-  select jsonb_agg(e || jsonb_build_object('color', colors[(row_number() over ())::int], 'ready', true, 'eliminated', false,
-      'abilities', jsonb_build_object('fifty', 1, 'time', 1, 'swap', 1, 'shield', 1)))
-  into v_players from jsonb_array_elements(v_players) e;
+  select jsonb_agg((e || jsonb_build_object('color', colors[ord::int], 'ready', true, 'eliminated', false,
+      'abilities', jsonb_build_object('fifty', 1, 'time', 1, 'swap', 1, 'shield', 1))) order by ord)
+  into v_players from jsonb_array_elements(v_players) with ordinality as t(e, ord);
   select jsonb_agg(e ->> 'id') into v_order from jsonb_array_elements(v_players) e;
   v_state := jsonb_build_object(
     'phase', 'lobby', 'round', 1, 'totalRounds', coalesce((r.settings ->> 'rounds')::int, 6),
@@ -148,7 +148,10 @@ create or replace function public.imperium_resolve_division(p_state jsonb) retur
 language plpgsql immutable as $$
 declare v_q jsonb := p_state -> 'division' -> 'question'; v_arr jsonb;
 begin
-  select jsonb_agg(x order by x.diff, x.ms, x.rot) into v_arr from (
+  -- OPRAVA v4: poddotaz má alias s a sloupec x je jsonb hodnota, NE tabulka;
+  -- x.diff proto padalo na "missing FROM-clause entry for table x".
+  -- Řazení musí číst klíče uvnitř jsonb: (x ->> 'diff') atd.
+  select jsonb_agg(x order by (x ->> 'diff')::numeric, (x ->> 'ms')::numeric, (x ->> 'rot')::int) into v_arr from (
     select jsonb_build_object('pid', e ->> 'id',
       'diff', abs((p_state -> 'division' -> 'answers' -> (e ->> 'id') ->> 'value')::numeric - (v_q ->> 'a')::numeric),
       'ms', (p_state -> 'division' -> 'answers' -> (e ->> 'id') ->> 'ms')::numeric,
@@ -241,7 +244,7 @@ begin
     p_state := jsonb_set(p_state, '{players}', coalesce(v_first, '[]'::jsonb) || (p_state -> 'players' -> 0));
     if (p_state ->> 'round')::int > (p_state ->> 'totalRounds')::int then
       v_scores := imperium_scores(p_state);
-      select max((v)::int) into v_top from jsonb_each_text(v_scores);
+      select max((je.value)::int) into v_top from jsonb_each_text(v_scores) je; -- OPRAVA v4: sloupec se jmenuje value, ne v
       select jsonb_agg(e) into v_tied from jsonb_array_elements(v_alive) e where (v_scores ->> (e ->> 'id'))::int = v_top;
       if jsonb_array_length(v_tied) = 1 then
         p_state := jsonb_set(p_state, '{phase}', '"finished"');
@@ -539,6 +542,95 @@ begin
     end if;
   end loop;
   update imperium_rooms set state = s, version = version + 1, updated_at = now() where pin = p_pin;
+end $$;
+
+-- ---------- automatické vyhodnocení po vypršení časového limitu (v4) ----------
+-- Volá se z imperium_get_state při každém pollingu: když otevřená otázka běží
+-- déle než answerSeconds + 12 s rezerva a někdo neodpověděl, doplní chybějící
+-- odpovědi časovou značkou (odhad -1 = nejhorší možný, volba -1 = špatně)
+-- a fázi vyhodnotí stejnými pravidly jako imperium_submit_answer.
+create or replace function public.imperium_timeout_sweep(p_pin text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r imperium_rooms; s jsonb; d jsonb; v_pid text; att_ok boolean; def_ok boolean; v_q jsonb; v_aa numeric; v_dd numeric; v_reset boolean := false;
+begin
+  select * into r from imperium_rooms where pin = p_pin;
+  if not found or r.state is null or r.status <> 'playing' or r.question_opened_at is null then return; end if;
+  s := r.state;
+  if s ->> 'phase' not in ('division','duel','final') then return; end if;
+  if extract(epoch from (now() - r.question_opened_at)) < coalesce((s -> 'settings' ->> 'answerSeconds')::int, 20) + 12 then return; end if;
+
+  if s ->> 'phase' = 'division' then
+    for v_pid in select e ->> 'id' from jsonb_array_elements(imperium_alive(s)) e loop
+      if not ((s -> 'division' -> 'answers') ? v_pid) then
+        s := jsonb_set(s, array['division','answers', v_pid], jsonb_build_object('value', -1000000000, 'ms', 999999, 'timeout', true));
+      end if;
+    end loop;
+    s := imperium_resolve_division(s);
+    s := imperium_log(s, 'Čas vypršel — chybějící odhady byly uzavřeny automaticky.');
+  elsif s ->> 'phase' = 'final' then
+    if s -> 'finalDuel' -> 'question' is null then
+      v_q := imperium_pick_question(s, 'est');
+      s := jsonb_set(s, '{usedQuestions}', (s -> 'usedQuestions') || to_jsonb(v_q ->> 'id'));
+      s := jsonb_set(s, '{finalDuel,question}', v_q);
+      update imperium_rooms set state = s, question_opened_at = now(), version = version + 1, updated_at = now() where pin = p_pin;
+      return;
+    end if;
+    for v_pid in select t from jsonb_array_elements_text(s -> 'finalDuel' -> 'tied') as t loop
+      if not ((s -> 'finalDuel' -> 'answers') ? v_pid) then
+        s := jsonb_set(s, array['finalDuel','answers', v_pid], jsonb_build_object('value', -1000000000, 'ms', 999999, 'timeout', true));
+      end if;
+    end loop;
+    v_q := s -> 'finalDuel' -> 'question';
+    select e ->> 'id' into v_pid from jsonb_array_elements(imperium_alive(s)) e
+    where (s -> 'finalDuel' -> 'tied') @> to_jsonb(e ->> 'id')
+    order by abs((s -> 'finalDuel' -> 'answers' -> (e ->> 'id') ->> 'value')::numeric - (v_q ->> 'a')::numeric),
+             (s -> 'finalDuel' -> 'answers' -> (e ->> 'id') ->> 'ms')::int
+    limit 1;
+    s := jsonb_set(s, '{winner}', to_jsonb(v_pid));
+    s := jsonb_set(s, '{phase}', '"finished"');
+    s := imperium_log(s, 'Závěrečný odhad rozhodl (čas vypršel). Vítězem je ' || (imperium_player(s, v_pid) ->> 'name') || '!');
+  else -- duel
+    d := s -> 'duel';
+    if not ((d -> 'answers') ? (d ->> 'attacker')) then
+      s := jsonb_set(s, array['duel','answers', d ->> 'attacker'],
+        case when d ->> 'stage' = 'mc' then jsonb_build_object('chosen', -1, 'ms', 999999, 'timeout', true)
+             else jsonb_build_object('value', -1000000000, 'ms', 999999, 'timeout', true) end);
+    end if;
+    if not ((d -> 'answers') ? (d ->> 'defender')) then
+      s := jsonb_set(s, array['duel','answers', d ->> 'defender'],
+        case when d ->> 'stage' = 'mc' then jsonb_build_object('chosen', -1, 'ms', 999999, 'timeout', true)
+             else jsonb_build_object('value', -1000000000, 'ms', 999999, 'timeout', true) end);
+    end if;
+    d := s -> 'duel';
+    if d ->> 'stage' = 'mc' then
+      att_ok := (d -> 'answers' -> (d ->> 'attacker') ->> 'chosen')::int = (d -> 'question' ->> 'c')::int;
+      def_ok := (d -> 'answers' -> (d ->> 'defender') ->> 'chosen')::int = (d -> 'question' ->> 'c')::int;
+      if att_ok and not def_ok then
+        s := imperium_finish_duel(s, true, 'Útočník odpověděl správně, obránce neodpověděl včas.');
+      elsif not att_ok then
+        s := imperium_finish_duel(s, false, case when def_ok then 'Obránce odpověděl správně a území ubránil.' else 'Čas vypršel a oba chybovali — území zůstává obránci.' end);
+      else
+        v_q := imperium_pick_question(s, 'est');
+        s := jsonb_set(s, '{usedQuestions}', (s -> 'usedQuestions') || to_jsonb(v_q ->> 'id'));
+        s := jsonb_set(s, '{duel,stage}', '"est"');
+        s := jsonb_set(s, '{duel,estQuestion}', v_q);
+        s := jsonb_set(s, '{duel,answers}', '{}'::jsonb);
+        v_reset := true;
+      end if;
+    else
+      v_q := d -> 'estQuestion';
+      v_aa := abs((d -> 'answers' -> (d ->> 'attacker') ->> 'value')::numeric - (v_q ->> 'a')::numeric);
+      v_dd := abs((d -> 'answers' -> (d ->> 'defender') ->> 'value')::numeric - (v_q ->> 'a')::numeric);
+      if v_aa < v_dd then s := imperium_finish_duel(s, true, 'Odhadová otázka: útočník byl přesnější.');
+      elsif v_dd < v_aa then s := imperium_finish_duel(s, false, 'Odhadová otázka: obránce byl přesnější.');
+      elsif (d -> 'answers' -> (d ->> 'attacker') ->> 'ms')::int < (d -> 'answers' -> (d ->> 'defender') ->> 'ms')::int then s := imperium_finish_duel(s, true, 'Stejná odchylka — rozhodla rychlost útočníka.');
+      else s := imperium_finish_duel(s, false, 'Úplná shoda — území zůstává obránci.'); end if;
+    end if;
+  end if;
+  update imperium_rooms set state = s, version = version + 1, updated_at = now(),
+    question_opened_at = case when v_reset then now() else question_opened_at end
+    where pin = p_pin;
+  perform imperium_drive_ai(p_pin);
 end $$;
 
 grant execute on all functions in schema public to anon, authenticated;

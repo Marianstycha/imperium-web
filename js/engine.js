@@ -16,7 +16,7 @@ const NAMES = [
  ["Bouzov","castle"],["Konopiště","castle"]
 ];
 const COUNTS = {2:15, 3:21, 4:28, 5:35, 6:42};
-const COLORS = ["#c8102e","#1450a0","#1d8a4e","#7a3fa0","#e07b00","#0e7d86"];
+const COLORS = ["#c8102e","#1450a0","#1d9e57","#d9a514","#7a3fa0","#0e9db0"];
 const CHARACTERS = ["kral","kralovna","rytir","princezna","carodej","viking","pirat","cisar"];
 
 function territoryCount(n){ return COUNTS[n] || 21; }

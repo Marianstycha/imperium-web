@@ -5,6 +5,7 @@ const $ = s=>document.querySelector(s);
 const Q = window.IMPERIUM_QUESTIONS, Engine = window.ImperiumEngine;
 const CHARS = [ ["kral","Král"],["kralovna","Královna"],["rytir","Rytíř"],["princezna","Princezna"],["carodej","Čaroděj"],["viking","Viking"],["pirat","Pirát"],["cisar","Císař"] ];
 const CHNAME = Object.fromEntries(CHARS);
+function icon(n, cls){ return `<svg class="ic ${cls || ""}" aria-hidden="true"><use href="#i-${n}"/></svg>`; }
 
 // ---------- zvuk (originální syntéza, WebAudio) ----------
 const AudioFX = {
@@ -47,15 +48,16 @@ const profile = {
 
 // ---------- session ----------
 let backend = null, pin = null, pollTimer = null, lastState = null, myAbilities = { fifty:true, time:true };
+let lastLobbySig = ""; // podpis stavu lobby — překreslovat jen při změně, jinak trůny při každém pollu problikávají
 function localBackend(){ return new window.ImperiumBackend.LocalBackend(Q); }
 function onlineBackend(){ return new window.ImperiumBackend.SupabaseBackend(window.IMPERIUM_CONFIG); }
 function setSession(b, p){
   backend = b; pin = p;
-  if (p) sessionStorage.setItem("imperium_session", JSON.stringify({ pin: p, online: !!b.online }));
+  if (p){ sessionStorage.setItem("imperium_session", JSON.stringify({ pin: p, online: !!b.online })); window.ImperiumBackend.saveResume(p, !!b.online); }
   clearInterval(pollTimer);
   if (p) pollTimer = setInterval(refresh, b.online ? 1500 : 700);
 }
-function clearSession(){ clearInterval(pollTimer); backend = null; pin = null; lastState = null; sessionStorage.removeItem("imperium_session"); }
+function clearSession(){ clearInterval(pollTimer); backend = null; pin = null; lastState = null; sessionStorage.removeItem("imperium_session"); window.ImperiumBackend.clearResume(); const rb = document.getElementById("btn-rejoin"); if (rb) rb.remove(); }
 
 // ---------- obrazovky ----------
 function show(id){
@@ -67,8 +69,8 @@ document.querySelectorAll("[data-nav]").forEach(b=> b.addEventListener("click", 
 // ---------- ilustrovaná scéna (menu / úvod) ----------
 function sceneSVG(){
   return `<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice">
-  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#274a80"/><stop offset=".45" stop-color="#7fb2e8"/><stop offset=".78" stop-color="#f2cf8a"/><stop offset="1" stop-color="#f7e3b0"/></linearGradient>
-  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc163"/><stop offset="1" stop-color="#3e7d37"/></linearGradient>
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1c33"/><stop offset=".45" stop-color="#2c4f7c"/><stop offset=".78" stop-color="#c97a35"/><stop offset="1" stop-color="#f0c078"/></linearGradient>
+  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a7d46"/><stop offset="1" stop-color="#1f4423"/></linearGradient>
   <radialGradient id="sunglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".4" stop-color="#ffe9a8" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
   <rect width="200" height="100" fill="url(#sky)"/>
   <circle cx="170" cy="17" r="26" fill="url(#sunglow)"/>
@@ -77,11 +79,11 @@ function sceneSVG(){
   <g class="cloud" style="animation-duration:74s; animation-delay:-30s"><ellipse cx="118" cy="8" rx="11" ry="3.6" fill="#fff" opacity=".87"/><ellipse cx="128" cy="6" rx="8" ry="3" fill="#fff" opacity=".82"/></g>
   <g class="bird" style="animation-duration:19s"><path d="M0 20 q3-3 6 0 q3-3 6 0" stroke="#33455e" stroke-width="1.1" fill="none"/></g>
   <g class="bird" style="animation-duration:26s; animation-delay:-9s"><path d="M0 27 q2.4-2.4 5 0 q2.6-2.4 5 0" stroke="#33455e" stroke-width="1" fill="none"/></g>
-  <path d="M0 58 L34 32 L58 50 L82 26 L110 52 L136 34 L166 54 L200 40 V100 H0 Z" fill="#66788f"/>
+  <path d="M0 58 L34 32 L58 50 L82 26 L110 52 L136 34 L166 54 L200 40 V100 H0 Z" fill="#42536a"/>
   <path d="M0 58 L34 32 L58 50 L82 26 L110 52 L136 34 L166 54 L200 40 V64 L0 70 Z" fill="rgba(0,0,0,.13)"/>
   <path d="M76 38 L82 26 L89 39 L84 44 L79 41 L74 44 Z" fill="#fff"/><path d="M28 40 L34 32 L40 41 L36 45 L31 42 Z" fill="#fff"/>
   <path d="M0 66 L44 48 L84 64 L124 50 L200 64 V100 H0 Z" fill="url(#grass)"/>
-  <path d="M0 78 L60 66 L110 80 L200 70 V100 H0 Z" fill="#4c8a3f"/>
+  <path d="M0 78 L60 66 L110 80 L200 70 V100 H0 Z" fill="#2c5a30"/>
   <path d="M96 100 L118 74 L150 66 L138 100 Z" fill="#79b657" opacity=".8"/>
   <path d="M8 100 L30 80 L58 74 L44 100 Z" fill="#a9c46a" opacity=".75"/>
   <g transform="translate(112,-2) scale(0.78)"><use href="#art-castle"/></g>
@@ -121,13 +123,20 @@ $("#btn-rules-close").addEventListener("click", ()=>{ tapFx(); $("#rules-overlay
 
 function maybeRejoin(){
   try {
+    if (document.getElementById("btn-rejoin")) return;
+    // 1) stejná karta po obnovení stránky: relace v sessionStorage (token sedí)
     const s = JSON.parse(sessionStorage.getItem("imperium_session") || "null");
-    if (s && s.pin && !document.getElementById("btn-rejoin")){
-      const b = document.createElement("button");
-      b.className = "btn btn-gold"; b.id = "btn-rejoin"; b.textContent = "↩ Návrat do hry (PIN " + s.pin + ")";
-      b.addEventListener("click", async ()=>{ tapFx(); setSession(s.online ? onlineBackend() : localBackend(), s.pin); show("lobby"); await refresh(); });
-      document.querySelector(".menu-grid").appendChild(b);
-    }
+    // 2) nová karta / restart prohlížeče: záznam v localStorage — token se
+    //    převezme až vědomým kliknutím, aby se dvě karty neslily do 1 hráče
+    const res = window.ImperiumBackend.resumeInfo();
+    const cand = (s && s.pin) ? { pin: s.pin, online: s.online, adopt: false }
+               : (res && res.pin) ? { pin: res.pin, online: res.online, adopt: true } : null;
+    if (!cand) return;
+    const b = document.createElement("button");
+    b.className = "btn btn-gold"; b.id = "btn-rejoin";
+    b.innerHTML = icon("back") + " Návrat do hry (PIN " + cand.pin + ")";
+    b.addEventListener("click", async ()=>{ tapFx(); if (cand.adopt) window.ImperiumBackend.adoptResumeToken(); setSession(cand.online ? onlineBackend() : localBackend(), cand.pin); show("lobby"); await refresh(); });
+    document.querySelector(".menu-grid").appendChild(b);
   } catch(e){}
 }
 
@@ -187,7 +196,7 @@ $("#btn-start").addEventListener("click", async ()=>{
 });
 $("#btn-panel-toggle").addEventListener("click", ()=>{
   const sp = $("#side-panel"); const open = sp.classList.toggle("open");
-  $("#btn-panel-toggle").textContent = open ? "✖ Skrýt záznam" : "📜 Záznam hry";
+  $("#btn-panel-toggle").innerHTML = open ? "✕ Skrýt záznam" : icon("scroll") + " Záznam hry";
   tapFx();
 });
 function renderLobby(st){
@@ -197,10 +206,10 @@ function renderLobby(st){
   for (let i = 0; i < Math.max(max, st.players.length); i++){
     const p = st.players[i];
     const d = document.createElement("div");
-    if (!p){ d.className = "throne empty"; d.innerHTML = `<div class="crown-seat">👑</div><div class="nm">Volný trůn</div><div class="st">čeká na hráče…</div>`; }
+    if (!p){ d.className = "throne empty"; d.innerHTML = `<div class="crown-seat">${icon("crown")}</div><div class="nm">Volný trůn</div><div class="st">čeká na hráče…</div>`; }
     else {
       d.className = "throne" + (p.ready ? " ready" : "");
-      d.innerHTML = `<svg viewBox="0 0 100 100"><use href="#char-${p.character}"/></svg><div class="nm">${esc(p.name)}${p.id===st.myPlayerId?" (ty)":""}</div><div class="st">${p.isAI?"🤖 AI soupeř":(p.ready?"✓ Připraven":"⏳ Čeká…")}</div>`;
+      d.innerHTML = `<svg viewBox="0 0 100 100"><use href="#char-${p.character}"/></svg><div class="nm">${esc(p.name)}${p.id===st.myPlayerId?" (ty)":""}</div><div class="st">${p.isAI?icon("bot")+" AI soupeř":(p.ready?"✓ Připraven":icon("hourglass")+" Čeká…")}</div>`;
     }
     th.appendChild(d);
   }
@@ -404,7 +413,8 @@ function renderMapGeo(st, opts, V){
   ${st.territories.map((t,i)=>{
     const owner = t.owner ? owners[t.owner] : null;
     const fillId = owner ? "tg" + st.players.indexOf(owner) : "ng" + (i % 3);
-    const cls = ["terr", opts.pickable && opts.pickable.includes(t.id) ? "pickable" : "", opts.targetable && opts.targetable.includes(t.id) ? "targetable" : "", opts.selected === t.id ? "selected" : ""].join(" ");
+    const conquered = st.phase === "duel_result" && st.duel && st.duel.territoryId === t.id && st.duel.result && st.duel.result.attackerWon;
+    const cls = ["terr", opts.pickable && opts.pickable.includes(t.id) ? "pickable" : "", opts.targetable && opts.targetable.includes(t.id) ? "targetable" : "", opts.selected === t.id ? "selected" : "", conquered ? "conquered" : ""].join(" ");
     return `<path class="${cls}" data-tid="${t.id}" d="${regionPathD(regOf(t,i))}" fill="url(#${fillId})" fill-rule="evenodd"/>`;
   }).join("")}
   <g clip-path="url(#czclip4)">
@@ -422,7 +432,7 @@ function renderMapGeo(st, opts, V){
     const r = regOf(t,i); const x = r.x, y = r.y;
     const isCastle = t.type === "castle";
     const art = isCastle ? "art-castle" : t.kind === "castle" ? "art-castle" : null;
-    const size = isCastle ? 8.8 : 6.8;
+    const size = isCastle ? 9.8 : 6.8;
     if (art) s += `<g transform="translate(${(x-size/2).toFixed(1)},${(y+0.7-size*0.90).toFixed(1)}) scale(${(size/100).toFixed(3)})" pointer-events="none"><use href="#${art}"/></g>`;
     if (t.owner){
       const col = playerColor(st, t.owner);
@@ -434,8 +444,9 @@ function renderMapGeo(st, opts, V){
     const anch = x < 13 ? "start" : x > 87 ? "end" : "middle";
     const lx = x < 13 ? x - 1.5 : x > 87 ? x + 1.5 : x;
     const dy = (isCastle ? 1.6 : 0) + (i % 2 ? 0.9 : 0); // rozestup popisků proti srážkám sousedů
-    s += `<text x="${lx}" y="${(y+4.7+dy).toFixed(1)}" text-anchor="${anch}" font-size="${valFs}" font-weight="900" fill="#fff7da" stroke="#241703" stroke-width="0.95" paint-order="stroke" pointer-events="none">${val}</text>`;
-    s += `<text x="${lx}" y="${(y+7.4+dy).toFixed(1)}" text-anchor="${anch}" font-size="${nameFs}" font-weight="800" fill="#fffdf2" stroke="rgba(16,10,2,.92)" stroke-width="0.7" paint-order="stroke" pointer-events="none">${t.name}</text>`;
+    const coinR = n > 35 ? 1.8 : 1.95, coinFs = n > 35 ? 2.25 : 2.45, coinY = y + 3.1 + dy;
+    s += `<g pointer-events="none"><circle cx="${x}" cy="${coinY.toFixed(1)}" r="${coinR}" fill="url(#gold)" stroke="#5d3c05" stroke-width="0.38"/><circle cx="${x}" cy="${coinY.toFixed(1)}" r="${(coinR*0.7).toFixed(2)}" fill="none" stroke="rgba(93,60,5,.55)" stroke-width="0.28"/><text x="${x}" y="${(coinY + coinFs*0.36).toFixed(1)}" text-anchor="middle" font-size="${coinFs}" font-weight="900" fill="#33230a">${val}</text></g>`;
+    s += `<text x="${lx}" y="${(y+7.5+dy).toFixed(1)}" text-anchor="${anch}" font-size="${nameFs}" font-weight="800" fill="#fffdf2" stroke="rgba(16,10,2,.92)" stroke-width="0.7" paint-order="stroke" pointer-events="none">${t.name}</text>`;
     if (isCastle){
       for (let li = 0; li < 3; li++){
         const sx = x - 3.5 + li * 2.4, sy = y - size * 0.90 - 2.5;
@@ -461,7 +472,13 @@ async function refresh(){
   const st = await backend.getState({ pin });
   if (!st || st.error){ return; }
   lastState = st;
-  if (st.status === "lobby"){ show("lobby"); renderLobby(st); return; }
+  if (st.status === "lobby"){
+    show("lobby");
+    const sig = st.pin + "|" + (st.settings ? st.settings.players : "") + "|" + st.players.map(p=>[p.id, p.ready?1:0, p.isAI?1:0, p.name].join(":")).join("|");
+    if (sig !== lastLobbySig){ lastLobbySig = sig; renderLobby(st); }
+    return;
+  }
+  lastLobbySig = "";
   if (st.state){ show("game"); renderGame(st); }
 }
 function renderGame(st){
@@ -478,34 +495,34 @@ function renderGame(st){
   let phaseHtml = "", bottomHtml = "";
   const me = st.myPlayerId;
   if (S.phase === "division"){
-    phaseHtml = `<h3>🗺 Rozdělování království</h3><div class="phase-text">Všichni odpovídají na odhadovou otázku. Podle přesnosti si pak budete vybírat území.</div>`;
+    phaseHtml = `<h3>${icon("map")} Rozdělování království</h3><div class="phase-text">Všichni odpovídají na odhadovou otázku. Podle přesnosti si pak budete vybírat území.</div>`;
     openEstimateOverlay(st, "division");
   } else if (S.phase === "division_pick"){
     const picker = Engine.currentPicker(S);
     const res = (S.division.results || []).map((r,i)=> `${i+1}. ${esc(playerById(S,r.pid).name)} (odchylka ${Math.round(r.diff * 10) / 10})`).join("<br>");
-    phaseHtml = `<h3>🗺 Rozdělování území</h3><div class="phase-text">${!picker ? "Rozdělování končí…" : picker === me ? "<b>Vyber si území!</b> Svítící území jsou tvoje možnosti." : "Území si vybírá <b>" + esc(playerById(S,picker).name) + "</b>…"}</div><div class="log">${res}</div>`;
+    phaseHtml = `<h3>${icon("map")} Rozdělování území</h3><div class="phase-text">${!picker ? "Rozdělování končí…" : picker === me ? "<b>Vyber si území!</b> Svítící území jsou tvoje možnosti." : "Území si vybírá <b>" + esc(playerById(S,picker).name) + "</b>…"}</div><div class="log">${res}</div>`;
     if (picker && picker === me) opts.pickable = Engine.pickableTerritories(S, me).map(t=>t.id);
     hideDuel();
   } else if (S.phase === "battle"){
     const isMe = turn && turn.id === me;
-    phaseHtml = `<h3>⚔ Dobývání — kolo ${S.round}/${S.totalRounds}</h3><div class="phase-text">${isMe ? "<b>Jsi na tahu!</b> Klepni na svítící nepřátelské území a zaútoč." : "Na tahu je <b>" + esc(turn.name) + "</b>."}</div>`;
+    phaseHtml = `<h3>${icon("swords")} Dobývání — kolo ${S.round}/${S.totalRounds}</h3><div class="phase-text">${isMe ? "<b>Jsi na tahu!</b> Klepni na svítící nepřátelské území a zaútoč." : "Na tahu je <b>" + esc(turn.name) + "</b>."}</div>`;
     if (isMe) opts.targetable = Engine.attackableTargets(S, me).map(t=>t.id);
     hideDuel();
   } else if (S.phase === "duel"){
-    phaseHtml = `<h3>⚔ Souboj!</h3><div class="phase-text">${esc(playerById(S,S.duel.attacker).name)} útočí na ${esc(terrName(S,S.duel.territoryId))}.</div>`;
+    phaseHtml = `<h3>${icon("swords")} Souboj!</h3><div class="phase-text">${esc(playerById(S,S.duel.attacker).name)} útočí na ${esc(terrName(S,S.duel.territoryId))}.</div>`;
     openDuelOverlay(st);
   } else if (S.phase === "duel_result"){
-    phaseHtml = `<h3>⚔ Souboj rozhodnut</h3><div class="phase-text">${esc(S.duel.result.reason)}</div>`;
+    phaseHtml = `<h3>${icon("swords")} Souboj rozhodnut</h3><div class="phase-text">${esc(S.duel.result.reason)}</div>`;
     openDuelResult(st);
   } else if (S.phase === "final"){
-    phaseHtml = `<h3>👑 Závěrečný odhad</h3><div class="phase-text">Shoda na čele! Rozhodne poslední odhadová otázka.</div>`;
+    phaseHtml = `<h3>${icon("crown")} Závěrečný odhad</h3><div class="phase-text">Shoda na čele! Rozhodne poslední odhadová otázka.</div>`;
     openEstimateOverlay(st, "final");
   } else if (S.phase === "finished"){
     hideDuel(); openFinale(st); return;
   }
   phaseHtml += `<div class="log">${S.log.slice(-7).reverse().map(esc).join("<br>")}</div>`;
   $("#side-panel").innerHTML = phaseHtml;
-  bottomHtml = `<button class="btn" id="btn-sound">${AudioFX.muted ? "🔇 Zvuk: vyp" : "🔊 Zvuk: zap"}</button>
+  bottomHtml = `<button class="btn" id="btn-sound">${AudioFX.muted ? icon("mute") + " Zvuk: vyp" : icon("sound") + " Zvuk: zap"}</button>
     <button class="btn" id="btn-quit-game">Opustit hru</button>`;
   if (selectedTerr){
     const t = S.territories.find(x=>x.id===selectedTerr);
@@ -534,8 +551,8 @@ function terrName(st, id){ const S = st.state || st; const t = S.territories.fin
 function flashMsg(m){ const sp = $("#side-panel"); if (sp) sp.insertAdjacentHTML("afterbegin", `<div class="err">${esc(m)}</div>`); }
 
 // ---------- otázkové překryvy ----------
-function timerRingHTML(sec){
-  return `<div class="timer-ring"><svg width="72" height="72"><circle cx="36" cy="36" r="30" fill="#1d2c3d" stroke="#8a5f08" stroke-width="5"/><circle id="timer-arc" cx="36" cy="36" r="30" fill="none" stroke="#e04848" stroke-width="5.5" stroke-dasharray="188.5" stroke-dashoffset="0" stroke-linecap="round"/></svg><div class="timer-num" id="timer-num">${sec}</div></div>`;
+function timerRingHTML(sec, small){
+  return `<div class="timer-ring${small ? " small" : ""}"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="#141f2c" stroke="#8a5f08" stroke-width="6"/><circle id="timer-arc" cx="46" cy="46" r="38" fill="none" stroke="#f6c453" stroke-width="6.5" stroke-dasharray="238.8" stroke-dashoffset="0" stroke-linecap="round"/></svg><div class="timer-num" id="timer-num">${sec}</div></div>`;
 }
 function startTimer(seconds, onTimeout){
   stopTimer(); questionDeadline = Date.now() + seconds * 1000;
@@ -543,14 +560,16 @@ function startTimer(seconds, onTimeout){
   questionTimer = setInterval(()=>{
     const left = Math.max(0, (questionDeadline - Date.now()) / 1000);
     if (num) num.textContent = Math.ceil(left);
-    if (arc) arc.style.strokeDashoffset = String(188.5 * (1 - left / seconds));
+    if (arc){ arc.style.strokeDashoffset = String(238.8 * (1 - left / seconds)); arc.style.stroke = left <= 5.05 ? "#ff5347" : "#f6c453"; }
     if (left <= 5.05 && left > 0.05 && Math.ceil(left) !== Math.ceil(left + 0.12)) AudioFX.tone(1180, 0, .06, "square", .05);
     if (left <= 0){ stopTimer(); onTimeout(); }
   }, 120);
 }
 function fighterHTML(st, pid, side){
   const p = playerById(st.state, pid);
-  return `<div class="duel-fighter ${side}" id="fighter-${side}" style="--pc:${playerColor(st.state,pid)}"><svg viewBox="0 0 100 100"><use href="#char-${p.character}"/></svg><div class="nm" style="color:${playerColor(st.state,pid)}">${esc(p.name)}</div><div class="tiny" id="fighter-state-${side}"></div></div>`;
+  const col = playerColor(st.state, pid);
+  const initial = esc((p.name || "?").trim().charAt(0).toUpperCase() || "?");
+  return `<div class="duel-fighter ${side}" id="fighter-${side}" style="--pc:${col}"><svg viewBox="0 0 100 100"><use href="#char-${p.character}"/></svg><svg class="crest" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 20 5.4v6c0 5-3.4 8.9-8 10.9C7.4 20.3 4 16.4 4 11.4v-6Z" fill="${col}" stroke="#f6c453" stroke-width="1.5"/><text x="12" y="15.8" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff" stroke="rgba(0,0,0,.5)" stroke-width="0.5" paint-order="stroke">${initial}</text></svg><div class="nm" style="color:${col}">${esc(p.name)}</div><div class="tiny">${st.state.scores ? (st.state.scores[pid] || 0) + " b" : ""}</div><div class="tiny" id="fighter-state-${side}"></div></div>`;
 }
 
 function attachKeypad(){
@@ -579,9 +598,8 @@ function openEstimateOverlay(st, kind){
   if (!overlay.hidden && currentQKey === qKey) { updateAnsweredLine(kind, st); return; }
   currentQKey = qKey; overlay.hidden = false;
   $("#duel-stage").innerHTML = `
-    <div style="text-align:center"><span class="cat-badge">${kind === "division" ? "🗺 Rozdělování království" : "👑 Závěrečný odhad"} • ${esc(q.cat)}</span></div>
+    <div class="duel-mid"><span class="cat-badge">${kind === "division" ? icon("map") + " Rozdělování království" : icon("crown") + " Závěrečný odhad"} • ${esc(q.cat)}</span>${timerRingHTML(S.settings.answerSeconds, true)}</div>
     <div class="question-text">${esc(q.q)}</div>
-    <div style="display:flex; justify-content:center">${timerRingHTML(S.settings.answerSeconds)}</div>
     ${inGame && !mine ? `<div class="est-row"><input class="est-input" id="est-val" type="number" inputmode="decimal" placeholder="Tvůj odhad"><span style="font-weight:800">${esc(q.u || "")}</span><button class="btn btn-gold" id="est-send">Odeslat odhad</button></div>` : `<div class="duel-msg">${mine ? "✓ Odhad odeslán. Čeká se na ostatní…" : "Tato otázka rozhoduje mezi finalisty."}</div>`}
     <div class="duel-msg" id="est-line"></div>`;
   attachKeypad();
@@ -595,7 +613,8 @@ function openEstimateOverlay(st, kind){
       currentQKey = null; await refresh();
     };
     document.getElementById("est-send").addEventListener("click", send);
-    startTimer(S.settings.answerSeconds, async ()=>{ const inp = document.getElementById("est-val"); if (inp && document.getElementById("est-send")){ inp.value = "0"; send(); } });
+    // timeout: sentinel -1e9 = jednoznačně nejhorší odhad (stejně jako serverový sweep)
+    startTimer(S.settings.answerSeconds, async ()=>{ stopTimer(); await backend.submitAnswer({ pin, value: -1000000000 }); currentQKey = null; await refresh(); });
   }
   updateAnsweredLine(kind, st);
 }
@@ -617,9 +636,8 @@ function openDuelOverlay(st){
   const abilities = "";
   $("#duel-stage").innerHTML = `
     <div class="duel-head">${fighterHTML(st, d.attacker, "left")}<div class="vs-medal">VS</div>${fighterHTML(st, d.defender, "right")}</div>
-    <div style="text-align:center; margin-top:2px"><span class="cat-badge">${isMc ? "⚔ Souboj o území " + esc(terrName(st, d.territoryId)) : "🎯 Rozhodující odhadová otázka"} • ${esc(q.cat)}</span></div>
+    <div class="duel-mid"><span class="cat-badge">${isMc ? icon("swords") + " Souboj o území " + esc(terrName(st, d.territoryId)) : icon("target") + " Rozhodující odhadová otázka"} • ${esc(q.cat)}</span>${timerRingHTML(S.settings.answerSeconds, true)}</div>
     <div class="question-text">${esc(q.q)}</div>
-    <div style="display:flex; justify-content:center">${timerRingHTML(S.settings.answerSeconds)}</div>
     ${isMc ? `<div class="answers">${q.o.map((o,i)=>`<button class="answer-btn" data-ans="${i}">${esc(o)}</button>`).join("")}</div>`
            : (iAmIn && !myAnswered ? `<div class="est-row"><input class="est-input" id="est-val" type="number" inputmode="decimal" placeholder="Tvůj odhad"><span style="font-weight:800">${esc(q.u || "")}</span><button class="btn btn-gold" id="est-send">Odeslat odhad</button></div>` : `<div class="duel-msg">Rozhoduje přesnost odhadu…</div>`)}
     ${abilities}
@@ -647,15 +665,15 @@ function openDuelOverlay(st){
         await refresh();
       };
       document.getElementById("est-send").addEventListener("click", send);
-      startTimer(S.settings.answerSeconds, async ()=>{ await backend.submitAnswer({ pin, value: -1 }); await refresh(); });
+      startTimer(S.settings.answerSeconds, async ()=>{ await backend.submitAnswer({ pin, value: -1000000000 }); await refresh(); });
     }
   }
 }
 function updateDuelStates(st){
   const d = st.state.duel; if (!d) return;
   const a = document.getElementById("fighter-state-left"), b = document.getElementById("fighter-state-right");
-  if (a) a.textContent = d.answered.attacker ? "✓ odpověděl" : "🤔 přemýšlí…";
-  if (b) b.textContent = d.answered.defender ? "✓ odpověděl" : "🤔 přemýšlí…";
+  if (a) a.innerHTML = d.answered.attacker ? "✓ odpověděl" : icon("hourglass") + " přemýšlí…";
+  if (b) b.innerHTML = d.answered.defender ? "✓ odpověděl" : icon("hourglass") + " přemýšlí…";
 }
 function openDuelResult(st){
   const S = st.state, d = S.duel;
@@ -671,7 +689,7 @@ function openDuelResult(st){
   $("#duel-stage").innerHTML = `
     <div class="duel-head">
       <div class="duel-fighter left ${d.result.attackerWon ? "happy" : "sad"}"><svg viewBox="0 0 100 100"><use href="#char-${playerById(S,d.attacker).character}"/></svg><div class="nm">${esc(playerById(S,d.attacker).name)}</div></div>
-      <div class="vs-medal">${d.result.attackerWon ? "🏆" : "🛡"}</div>
+      <div class="vs-medal">${icon(d.result.attackerWon ? "trophy" : "shield", "ic-lg")}</div>
       <div class="duel-fighter right ${!d.result.attackerWon ? "happy" : "sad"}"><svg viewBox="0 0 100 100"><use href="#char-${playerById(S,d.defender).character}"/></svg><div class="nm">${esc(playerById(S,d.defender).name)}</div></div>
     </div>
     <div class="question-text" style="font-size:clamp(17px,3vw,23px)">${esc(d.result.reason)}</div>
@@ -693,13 +711,13 @@ function openFinale(st){
   const rows = [...S.players].sort((a,b)=> (S.scores[b.id]||0) - (S.scores[a.id]||0)).map((p,i)=>
     `<tr><td>${i+1}.</td><td>${esc(p.name)}${p.eliminated ? " (divák)" : ""}</td><td><b>${S.scores[p.id] || 0} b</b></td><td>${Engine.ownedBy(S, p.id).length} území</td></tr>`).join("");
   $("#finale-card").innerHTML = `
-    <div style="font-size:34px">👑</div>
+    <div class="finale-crown">${icon("crown")}</div>
     <svg class="winner-art" viewBox="0 0 100 100"><use href="#char-${winner.character}"/></svg>
     <h2 class="gold-title">${esc(winner.name)}</h2>
     <p class="phase-text">je korunován(a) vládcem IMPERIA!</p>
     <table class="finale-table"><tr><th>#</th><th>Hráč</th><th>Skóre</th><th>Území</th></tr>${rows}</table>
     <div class="row-btns">
-      ${st.isHost ? `<button class="btn btn-gold" id="btn-rematch">⚔ Okamžitá odveta</button>` : ""}
+      ${st.isHost ? `<button class="btn btn-gold" id="btn-rematch">${icon("swords")} Okamžitá odveta</button>` : ""}
       <button class="btn btn-blue" id="btn-finale-menu">Hlavní menu</button>
     </div>`;
   const rem = document.getElementById("btn-rematch");

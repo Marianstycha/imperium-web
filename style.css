@@ -215,10 +215,10 @@ input,select{
 .duel-fighter.right{animation-name:fighterInR}
 @keyframes fighterIn{from{transform:translateX(-46px); opacity:0}to{transform:none; opacity:1}}
 @keyframes fighterInR{from{transform:translateX(46px); opacity:0}to{transform:none; opacity:1}}
-.duel-fighter svg{width:96px; height:96px; border-radius:50%; border:3.5px solid var(--pc, #f6c453); background:radial-gradient(circle at 35% 30%, #ffeec2, #caa050); filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.duel-fighter>svg{width:96px; height:96px; border-radius:50%; border:3.5px solid var(--pc, #f6c453); background:radial-gradient(circle at 35% 30%, #ffeec2, #caa050); filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .duel-fighter .nm{font-weight:900; font-size:15px; color:#fff6dd; text-shadow:0 1px 3px #000}
-.duel-fighter.happy svg{animation:happy .6s ease}
-.duel-fighter.sad svg{animation:sad .6s ease}
+.duel-fighter.happy>svg{animation:happy .6s ease}
+.duel-fighter.sad>svg{animation:sad .6s ease}
 @keyframes happy{0%,100%{transform:translateY(0)}30%{transform:translateY(-12px) rotate(-3deg)}60%{transform:translateY(-4px) rotate(3deg)}}
 @keyframes sad{0%,100%{transform:none}40%{transform:translateY(5px) rotate(2deg)}70%{transform:translateY(5px) rotate(-2deg)}}
 .vs-medal{
@@ -290,7 +290,7 @@ input,select{
   .menu-grid .btn{min-height:46px}
   .char-pick{width:45px; height:45px}
   .throne{width:106px} .throne svg{width:52px; height:52px}
-  .duel-fighter svg{width:72px; height:72px}
+  .duel-fighter>svg{width:72px; height:72px}
   .duel-fighter{width:100px}
   .vs-medal{width:60px; height:60px; font-size:22px}
   .answer-btn{min-height:50px}
@@ -299,4 +299,45 @@ input,select{
   .est-keypad{gap:6px; margin-top:7px}
   .est-input{font-size:23px}
   .duel-stage{padding:9px 13px}
+}
+
+/* ---------- v4: vlastní herní ikony, erby, mince, časovač ---------- */
+.ic{width:1.12em; height:1.12em; display:inline-block; vertical-align:-.17em; fill:currentColor; flex:none}
+.ic-lg{width:38px; height:38px}
+.logo-crown svg{width:clamp(46px,9vh,66px); height:auto; fill:#f6c453; filter:drop-shadow(0 3px 0 rgba(90,55,0,.9)) drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+.crown-seat .ic{width:30px; height:30px; color:#f6c453}
+.throne .st .ic{color:#d8bf8a}
+.finale-crown .ic{width:54px; height:54px; color:#f6c453; filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.vs-medal .ic{color:#4a2f00}
+.timer-ring{width:92px; height:92px}
+.timer-num{font-size:27px}
+.duel-fighter{position:relative}
+.duel-fighter .crest{position:absolute; top:58px; right:6px; width:37px; height:37px; filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.terr.conquered{animation:conqGlow 1.1s ease-in-out infinite}
+@keyframes conqGlow{0%,100%{filter:brightness(1.12)}50%{filter:brightness(1.6) drop-shadow(0 0 7px rgba(246,196,83,.95))}}
+@media (max-height:430px){
+  .timer-ring{transform:scale(.8)}
+  .duel-fighter .crest{width:29px; height:29px; top:44px; right:12px}
+}
+
+.gold-title .ic{fill:#eec25e; color:#eec25e}
+
+/* ---------- v4.1: souboj/odhad se vejde na výšku mobilu na šířku ---------- */
+.duel-mid{display:flex; align-items:center; justify-content:center; gap:14px; margin-top:2px}
+.timer-ring.small{width:56px; height:56px}
+.timer-ring.small svg{width:56px; height:56px}
+.timer-ring.small .timer-num{font-size:17px}
+.duel-stage{overflow:hidden}
+@media (max-height:430px){
+  .duel-fighter>svg{width:60px; height:60px}
+  .duel-fighter{width:96px}
+  .duel-fighter .nm{font-size:13px}
+  .duel-fighter .crest{width:26px; height:26px; top:36px; right:14px}
+  .vs-medal{width:52px; height:52px; font-size:20px}
+  .question-text{font-size:clamp(16px,2.6vw,21px); padding:7px 12px; margin:5px 4px}
+  .answers{gap:8px; margin-top:6px}
+  .answer-btn{min-height:45px; padding:7px; font-size:16px}
+  .duel-msg{min-height:17px; margin-top:5px; font-size:14.5px}
+  .explain{font-size:12.5px; margin-top:3px}
+  .cat-badge{font-size:12px; padding:4px 11px}
 }

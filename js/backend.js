@@ -7,10 +7,29 @@
 (function (root) {
 "use strict";
 function deviceToken(){
-  let t = localStorage.getItem("imperium_device");
-  if (!t){ t = "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("imperium_device", t); }
+  // Identita RELACE (v4): token žije v sessionStorage = samostatný pro každou
+  // kartu prohlížeče. Dřívější token v localStorage sdílely všechny karty
+  // téhož prohlížeče, takže se dvě karty hlásily jako TENTÝŽ hráč.
+  // sessionStorage přežije obnovení stránky i výpadek spojení ve stejné kartě,
+  // takže reconnect uprostřed hry funguje beze změny identity.
+  let t = null;
+  try { t = sessionStorage.getItem("imperium_token"); } catch(e){}
+  if (!t){
+    t = "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try { sessionStorage.setItem("imperium_token", t); } catch(e){}
+  }
   return t;
 }
+// Obnovení hry po zavření karty/prohlížeče: localStorage drží záznam poslední
+// místnosti včetně jejího tokenu. Nová karta ho převezme jen VĚDOMÝM kliknutím
+// na „Návrat do hry" (adoptResumeToken) — nikdy ne automaticky, aby se dvě
+// současně otevřené karty neslily do jednoho hráče.
+function saveResume(pin, online){
+  try { localStorage.setItem("imperium_resume", JSON.stringify({ pin: pin, token: deviceToken(), online: !!online, ts: Date.now() })); } catch(e){}
+}
+function resumeInfo(){ try { return JSON.parse(localStorage.getItem("imperium_resume") || "null"); } catch(e){ return null; } }
+function adoptResumeToken(){ const r = resumeInfo(); if (r && r.token){ try { sessionStorage.setItem("imperium_token", r.token); } catch(e){} return r.token; } return null; }
+function clearResume(){ try { localStorage.removeItem("imperium_resume"); } catch(e){} }
 
 class SupabaseBackend {
   constructor(cfg){ this.api = cfg.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/rpc/"; this.headers = { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": "Bearer " + cfg.SUPABASE_ANON_KEY, "Content-Type": "application/json" }; this.online = true; }
@@ -61,5 +80,5 @@ class LocalBackend {
   rematch(a){ return this.wrap(()=> this.server.rematch({ pin: a.pin, deviceToken: deviceToken() })); }
 }
 
-root.ImperiumBackend = { SupabaseBackend, LocalBackend, deviceToken };
+root.ImperiumBackend = { SupabaseBackend, LocalBackend, deviceToken, saveResume, resumeInfo, adoptResumeToken, clearResume };
 })(window);
